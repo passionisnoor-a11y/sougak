@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل دخول - نوش إكسبريس{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ae-auth-page {
+        min-height: calc(100vh - 200px);
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        display: flex;
+        align-items: center;
+        padding: 40px 20px;
+    }
+
+    .ae-auth-container {
+        max-width: 450px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .ae-auth-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+    }
+
+    .ae-auth-logo {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .ae-auth-logo h1 {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+    }
+
+    .ae-auth-logo p {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .ae-form-group {
+        margin-bottom: 20px;
+    }
+
+    .ae-form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .ae-form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .ae-form-input:focus {
+        outline: none;
+        border-color: var(--ae-orange);
+        box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.1);
+    }
+
+    .ae-form-input.error {
+        border-color: var(--ae-red);
+    }
+
+    .ae-error-msg {
+        color: var(--ae-red);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .ae-form-remember {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
+
+    .ae-checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #666;
+        cursor: pointer;
+    }
+
+    .ae-checkbox-label input {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .ae-forgot-link {
+        font-size: 14px;
+        color: var(--ae-orange);
+        text-decoration: none;
+    }
+
+    .ae-forgot-link:hover {
+        text-decoration: underline;
+    }
+
+    .ae-submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 12px rgba(255, 106, 0, 0.3);
+    }
+
+    .ae-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(255, 106, 0, 0.4);
+    }
+
+    .ae-submit-btn:active {
+        transform: translateY(0);
+    }
+
+    .ae-divider {
+        text-align: center;
+        margin: 24px 0;
+        position: relative;
+    }
+
+    .ae-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e8e8e8;
+    }
+
+    .ae-divider span {
+        position: relative;
+        background: white;
+        padding: 0 16px;
+        color: #999;
+        font-size: 14px;
+    }
+
+    .ae-social-btns {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .ae-social-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .ae-social-btn:hover {
+        background: #f5f5f5;
+        border-color: #d8d8d8;
+    }
+
+    .ae-social-btn img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .ae-signup-link {
+        text-align: center;
+        font-size: 14px;
+        color: #666;
+        margin-top: 24px;
+    }
+
+    .ae-signup-link a {
+        color: var(--ae-orange);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .ae-signup-link a:hover {
+        text-decoration: underline;
+    }
+
+    .ae-benefits {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .ae-benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        color: #666;
+    }
+
+    .ae-benefit-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #fff5f0, #ffe8e0);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ae-orange);
+        flex-shrink: 0;
+    }
+
+    .ae-alert {
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .ae-alert-error {
+        background: #fff1f0;
+        border: 1px solid #ffccc7;
+        color: var(--ae-red);
+    }
+
+    .ae-alert-success {
+        background: #f6ffed;
+        border: 1px solid #b7eb8f;
+        color: var(--ae-green);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-auth-page">
+    <div class="ae-auth-container">
+        <div class="ae-auth-card">
+            <div class="ae-auth-logo">
+                <h1>نوش إكسبريس</h1>
+                <p>مرحباً بعودتك! قم بتسجيل الدخول للمتابعة</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="ae-alert ae-alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="{% url 'accounts:login' %}">
+                {% csrf_token %}
+
+                <div class="ae-form-group">
+                    <label class="ae-form-label" for="username">البريد الإلكتروني أو اسم المستخدم</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="ae-form-input" 
+                        placeholder="أدخل بريدك الإلكتروني أو اسم المستخدم"
+                        required
+                        value="{{ username }}"
+                    >
+                </div>
+
+                <div class="ae-form-group">
+                    <label class="ae-form-label" for="password">كلمة المرور</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="ae-form-input" 
+                        placeholder="أدخل كلمة المرور"
+                        required
+                    >
+                </div>
+
+                <div class="ae-form-remember">
+                    <label class="ae-checkbox-label">
+                        <input type="checkbox" name="remember_me">
+                        <span>تذكرني</span>
+                    </label>
+                    <a href="#" class="ae-forgot-link">نسيت كلمة المرور؟</a>
+                </div>
+
+                <button type="submit" class="ae-submit-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    تسجيل الدخول
+                </button>
+            </form>
+
+            <div class="ae-divider">
+                <span>أو تسجيل الدخول باستخدام</span>
+            </div>
+
+            <div class="ae-social-btns">
+                <button class="ae-social-btn">
+                    <i class="fab fa-google" style="color: #DB4437;"></i>
+                    متابعة بواسطة Google
+                </button>
+                <button class="ae-social-btn">
+                    <i class="fab fa-facebook" style="color: #4267B2;"></i>
+                    متابعة بواسطة Facebook
+                </button>
+            </div>
+
+            <div class="ae-signup-link">
+                ليس لديك حساب؟ <a href="{% url 'accounts:register' %}">إنشاء حساب جديد</a>
+            </div>
+
+            <div class="ae-benefits">
+                <div class="ae-benefit-item">
+                    <div class="ae-benefit-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <strong>حماية المشتري</strong><br>
+                        ضمان استرجاع الأموال
+                    </div>
+                </div>
+                <div class="ae-benefit-item">
+                    <div class="ae-benefit-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div>
+                        <strong>شحن مجاني</strong><br>
+                        على الطلبات فوق 200 DH
+                    </div>
+                </div>
+                <div class="ae-benefit-item">
+                    <div class="ae-benefit-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div>
+                        <strong>عروض حصرية</strong><br>
+                        خصومات يومية للأعضاء
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

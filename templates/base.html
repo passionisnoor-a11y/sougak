@@ -1,0 +1,657 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نوش إكسبریس - تسوق أونلاين{% endblock %}</title>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ae-red: #ff4747;
+            --ae-red-dark: #e03e3e;
+            --ae-orange: #ff6a00;
+            --ae-black: #222;
+            --ae-gray: #666;
+            --ae-light-gray: #f5f5f5;
+            --ae-border: #e5e5e5;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ========== TOP NOTIFICATION BAR ========== */
+        .top-notification {
+            background: linear-gradient(90deg, #ff6a00, #ff4747);
+            color: white;
+            text-align: center;
+            padding: 6px 0;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            background: #f9f9f9;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 11px;
+            padding: 5px 0;
+        }
+
+        .top-bar-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .top-bar-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .top-bar-links a {
+            color: #666;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .top-bar-links a:hover {
+            color: var(--ae-red);
+        }
+
+        .top-bar-sep {
+            width: 1px;
+            height: 12px;
+            background: #ddd;
+        }
+
+        /* ========== MAIN HEADER ========== */
+        .main-header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: grid;
+            grid-template-columns: 200px 1fr auto;
+            gap: 30px;
+            align-items: center;
+        }
+
+        /* Logo */
+        .logo {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--ae-black);
+            line-height: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-main {
+            color: var(--ae-red);
+        }
+
+        .logo-tagline {
+            font-size: 9px;
+            color: #999;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* Search */
+        .search-box {
+            position: relative;
+            max-width: 700px;
+        }
+
+        .search-form {
+            display: flex;
+            border: 2px solid var(--ae-red);
+            border-radius: 22px;
+            overflow: hidden;
+            background: white;
+            height: 40px;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0 20px;
+            font-size: 13px;
+        }
+
+        .search-btn {
+            background: var(--ae-red);
+            color: white;
+            border: none;
+            padding: 0 35px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background: var(--ae-red-dark);
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .header-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            position: relative;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+
+        .header-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 26px;
+            color: #444;
+        }
+
+        .action-label {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .action-label-top {
+            font-size: 10px;
+            color: #999;
+        }
+
+        .action-label-bottom {
+            font-size: 13px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--ae-red);
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* User Dropdown */
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            padding: 20px;
+            min-width: 280px;
+            margin-top: 15px;
+            display: none;
+            z-index: 1002;
+        }
+
+        .user-dropdown::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 12px;
+            height: 12px;
+            background: white;
+            box-shadow: -2px -2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header-action:hover .user-dropdown {
+            display: block;
+        }
+
+        .dropdown-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff4747, #ff6a00);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+        }
+
+        .dropdown-welcome {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .dropdown-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .dropdown-subtitle {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* ========== CATEGORY NAV BAR ========== */
+        .category-nav {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .category-nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .categories-btn {
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .categories-btn:hover {
+            background: #222;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-links::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-link {
+            padding: 12px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--ae-red);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ae-red);
+        }
+
+        .nav-link.hot {
+            color: var(--ae-red);
+            font-weight: 700;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .header-container {
+                grid-template-columns: 150px 1fr auto;
+                gap: 15px;
+            }
+
+            .action-label {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar,
+            .top-notification {
+                display: none;
+            }
+
+            .header-container {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .search-box {
+                order: 3;
+                max-width: 100%;
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+
+            .header-actions {
+                gap: 15px;
+            }
+
+            .action-icon {
+                font-size: 22px;
+            }
+
+            .category-nav-container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Notification -->
+    <div class="top-notification d-none d-md-block">
+        🎉 عروض حصرية: خصم يصل إلى 70% على جميع المنتجات - توصيل مجاني للطلبات فوق 200 DH
+    </div>
+
+    <!-- Top Bar -->
+    <div class="top-bar d-none d-md-block">
+        <div class="top-bar-container">
+            <div class="top-bar-links">
+                <a href="#"><i class="fas fa-mobile-alt"></i> حمّل التطبيق</a>
+                <span class="top-bar-sep"></span>
+                <a href="#"><i class="fas fa-headset"></i> خدمة العملاء</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> حماية المشتري</a>
+                <a href="#"><i class="fas fa-truck"></i> تتبع الطلب</a>
+            </div>
+            <div class="top-bar-links">
+                <a href="#"><i class="fas fa-map-marker-alt"></i> الشحن إلى: <strong>المغرب</strong></a>
+                <span class="top-bar-sep"></span>
+                <a href="#"><i class="fas fa-globe"></i> العربية / DH</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <!-- Logo -->
+            <a href="{% url 'pages:home' %}" class="logo">
+                <div><span class="logo-main">Nosh</span>Express</div>
+                <div class="logo-tagline">Smarter Shopping, Better Living</div>
+            </a>
+
+            <!-- Search -->
+            <div class="search-box">
+                <form method="get" action="{% url 'products:search' %}" class="search-form">
+                    <input 
+                        type="text" 
+                        name="q" 
+                        class="search-input" 
+                        placeholder="ابحث عن آيفون 15، ساعات ذكية، سماعات بلوتوث..." 
+                        value="{{ request.GET.q }}"
+                    >
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Actions -->
+            <div class="header-actions">
+                <!-- User Account -->
+                <div class="header-action">
+                    <i class="far fa-user action-icon"></i>
+                    <div class="action-label d-none d-xl-flex">
+                        <span class="action-label-top">مرحباً</span>
+                        <span class="action-label-bottom">
+                            {% if user.is_authenticated %}{{ user.username|truncatechars:8 }}{% else %}تسجيل الدخول{% endif %}
+                        </span>
+                    </div>
+                    
+                    <div class="user-dropdown">
+                        {% if user.is_authenticated %}
+                            <div class="dropdown-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="dropdown-welcome">
+                                <div class="dropdown-name">{{ user.username }}</div>
+                                <div class="dropdown-subtitle">عضو ذهبي</div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'accounts:profile' %}" class="btn btn-danger btn-sm">حسابي الشخصي</a>
+                                <a href="{% url 'orders:list' %}" class="btn btn-outline-secondary btn-sm">طلباتي</a>
+                                <a href="{% url 'accounts:logout' %}" class="btn btn-outline-dark btn-sm">تسجيل الخروج</a>
+                            </div>
+                        {% else %}
+                            <div class="dropdown-welcome" style="margin-bottom: 20px;">
+                                <div class="dropdown-name">مرحباً بك!</div>
+                                <div class="dropdown-subtitle">سجّل الدخول للحصول على أفضل العروض</div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'accounts:login' %}" class="btn btn-danger">تسجيل الدخول</a>
+                                <a href="{% url 'accounts:register' %}" class="btn btn-outline-danger">إنشاء حساب</a>
+                            </div>
+                            <hr style="margin: 15px 0;">
+                            <div class="text-center">
+                                <small class="text-muted">عروض حصرية للأعضاء الجدد</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Orders -->
+                <a href="{% if user.is_authenticated %}{% url 'orders:list' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="header-action">
+                    <i class="fas fa-clipboard-list action-icon"></i>
+                    <div class="action-label d-none d-xl-flex">
+                        <span class="action-label-top">الطلبات</span>
+                        <span class="action-label-bottom">طلباتي</span>
+                    </div>
+                </a>
+
+                <!-- Wishlist -->
+                <a href="{% if user.is_authenticated %}{% url 'wishlist:view' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="header-action">
+                    <div style="position: relative;">
+                        <i class="far fa-heart action-icon"></i>
+                        {% if user.is_authenticated and wishlist_count > 0 %}
+                        <span class="cart-badge">{{ wishlist_count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="action-label d-none d-xl-flex">
+                        <span class="action-label-top">المفضلة</span>
+                        <span class="action-label-bottom">قائمتي</span>
+                    </div>
+                </a>
+
+                <!-- Cart -->
+                <a href="{% url 'cart:cart_view' %}" class="header-action">
+                    <div style="position: relative;">
+                        <i class="fas fa-shopping-cart action-icon"></i>
+                        {% if request.user.cart.items.count > 0 %}
+                        <span class="cart-badge">{{ request.user.cart.items.count }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="action-label d-none d-xl-flex">
+                        <span class="action-label-top">السلة</span>
+                        <span class="action-label-bottom">DH 0.00</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Category Navigation -->
+    <nav class="category-nav d-none d-md-block">
+        <div class="category-nav-container">
+            <div class="dropdown">
+                <div class="categories-btn" data-bs-toggle="dropdown">
+                    <i class="fas fa-bars"></i>
+                    <span>جميع الفئات</span>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end" style="min-width: 280px;">
+                    {% for category in header_categories %}
+                        <li>
+                            <a class="dropdown-item" href="{% url 'products:category_detail' category.slug %}">
+                                <i class="fas fa-circle" style="font-size: 6px; color: var(--ae-red); margin-left: 8px;"></i>
+                                {{ category.name }}
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li><span class="dropdown-item text-muted">لا توجد فئات</span></li>
+                    {% endfor %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger fw-bold" href="{% url 'products:product_list' %}">عرض الكل</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-links">
+                <a href="{% url 'pages:home' %}" class="nav-link active">الرئيسية</a>
+                <a href="#" class="nav-link hot">🔥 SuperDeals</a>
+                <a href="#" class="nav-link">Plus+</a>
+                <a href="#" class="nav-link">منتجات جديدة</a>
+                <a href="#" class="nav-link">علامات تجارية</a>
+                <a href="#" class="nav-link">إلكترونيات</a>
+                <a href="#" class="nav-link">أزياء</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: #f7f7f7; margin-top: 60px; padding: 40px 0 0; border-top: 1px solid #e5e5e5;">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <h6 class="fw-bold mb-3">خدمة العملاء</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="text-muted">مركز المساعدة</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">كيفية الشراء</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">الشحن والتوصيل</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">سياسة الإرجاع</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="fw-bold mb-3">عن NoshExpress</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="text-muted">من نحن</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">اتصل بنا</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">الوظائف</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">الشروط والأحكام</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="fw-bold mb-3">تسوق معنا</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><a href="#" class="text-muted">جميع المنتجات</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">عروض اليوم</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">أفضل البائعين</a></li>
+                        <li class="mb-2"><a href="#" class="text-muted">كوبونات الخصم</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="fw-bold mb-3">تابعنا</h6>
+                    <div class="d-flex gap-3 mb-3">
+                        <a href="#" style="font-size: 24px; color: #666;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="font-size: 24px; color: #666;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="font-size: 24px; color: #666;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="font-size: 24px; color: #666;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <p class="small text-muted">اشترك في نشرتنا الإخبارية</p>
+                    <div class="input-group input-group-sm">
+                        <input type="email" class="form-control" placeholder="بريدك الإلكتروني">
+                        <button class="btn btn-danger">اشترك</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="background: #333; color: white; padding: 20px 0; text-align: center; margin-top: 30px;">
+            <div class="container">
+                <small>&copy; 2026 NoshExpress. جميع الحقوق محفوظة.</small>
+            </div>
+        </div>
+    </footer>
+
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

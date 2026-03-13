@@ -1,0 +1,567 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}من نحن - نوش إكسبريس{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== ABOUT PAGE ========== */
+    .ae-about-page {
+        background: #fafafa;
+    }
+
+    /* Hero Section */
+    .ae-about-hero {
+        background: linear-gradient(135deg, var(--ae-orange) 0%, var(--ae-red) 100%);
+        padding: 80px 20px;
+        text-align: center;
+        color: white;
+    }
+
+    .ae-hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .ae-hero-title {
+        font-size: 48px;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .ae-hero-subtitle {
+        font-size: 20px;
+        opacity: 0.95;
+        line-height: 1.6;
+    }
+
+    /* Stats Section */
+    .ae-stats-section {
+        max-width: 1200px;
+        margin: -50px auto 60px;
+        padding: 0 20px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .ae-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .ae-stat-box {
+        text-align: center;
+        padding: 20px;
+        border-left: 1px solid #f0f0f0;
+    }
+
+    .ae-stat-box:last-child {
+        border-left: none;
+    }
+
+    .ae-stat-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 24px;
+        color: white;
+    }
+
+    .ae-stat-number {
+        font-size: 36px;
+        font-weight: 900;
+        color: #222;
+        margin-bottom: 5px;
+    }
+
+    .ae-stat-label {
+        font-size: 14px;
+        color: #666;
+        font-weight: 600;
+    }
+
+    /* Content Section */
+    .ae-content-section {
+        max-width: 1200px;
+        margin: 0 auto 60px;
+        padding: 0 20px;
+    }
+
+    .ae-section-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        margin-bottom: 80px;
+    }
+
+    .ae-section-grid.reverse {
+        direction: ltr;
+    }
+
+    .ae-section-image {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .ae-section-image img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+    }
+
+    .ae-section-text h2 {
+        font-size: 32px;
+        font-weight: 800;
+        color: #222;
+        margin-bottom: 20px;
+    }
+
+    .ae-section-text p {
+        font-size: 16px;
+        line-height: 1.8;
+        color: #555;
+        margin-bottom: 15px;
+    }
+
+    /* Values Section */
+    .ae-values-section {
+        background: white;
+        padding: 80px 20px;
+    }
+
+    .ae-values-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .ae-section-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .ae-section-header h2 {
+        font-size: 36px;
+        font-weight: 800;
+        color: #222;
+        margin-bottom: 15px;
+    }
+
+    .ae-section-header p {
+        font-size: 18px;
+        color: #666;
+    }
+
+    .ae-values-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .ae-value-card {
+        background: #fafafa;
+        padding: 40px 30px;
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .ae-value-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .ae-value-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 32px;
+        color: white;
+    }
+
+    .ae-value-card:nth-child(2) .ae-value-icon {
+        background: linear-gradient(135deg, var(--ae-blue), #1565c0);
+    }
+
+    .ae-value-card:nth-child(3) .ae-value-icon {
+        background: linear-gradient(135deg, var(--ae-green), #00c853);
+    }
+
+    .ae-value-card h3 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 15px;
+    }
+
+    .ae-value-card p {
+        font-size: 15px;
+        line-height: 1.7;
+        color: #666;
+    }
+
+    /* Team Section */
+    .ae-team-section {
+        max-width: 1200px;
+        margin: 80px auto;
+        padding: 0 20px;
+    }
+
+    .ae-team-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+    }
+
+    .ae-team-member {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+    }
+
+    .ae-team-member:hover {
+        transform: translateY(-5px);
+       box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .ae-member-photo {
+        width: 100%;
+        height: 250px;
+        background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        color: #999;
+    }
+
+    .ae-member-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .ae-member-info {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .ae-member-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 5px;
+    }
+
+    .ae-member-role {
+        font-size: 14px;
+        color: var(--ae-orange);
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .ae-member-social {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .ae-social-link {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+        transition: all 0.2s;
+    }
+
+    .ae-social-link:hover {
+        background: var(--ae-orange);
+        color: white;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 992px) {
+        .ae-stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .ae-section-grid {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .ae-values-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-team-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-hero-title {
+            font-size: 32px;
+        }
+
+        .ae-stats-grid {
+            grid-template-columns: 1fr;
+            padding: 30px 20px;
+        }
+
+        .ae-stat-box {
+            border-left: none;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 20px;
+        }
+
+        .ae-stat-box:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .ae-team-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-about-page">
+    
+    <!-- Hero Section -->
+    <section class="ae-about-hero">
+        <div class="ae-hero-content">
+            <h1 class="ae-hero-title">من نحن</h1>
+            <p class="ae-hero-subtitle">
+                نوش إكسبريس - وجهتك الموثوقة للتسوق الإلكتروني في العالم العربي. نقدم لك أفضل المنتجات بأفضل الأسعار مع خدمة عملاء متميزة وشحن سريع.
+            </p>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="ae-stats-section">
+        <div class="ae-stats-grid">
+            <div class="ae-stat-box">
+                <div class="ae-stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="ae-stat-number">2.5M+</div>
+                <div class="ae-stat-label">عميل سعيد</div>
+            </div>
+
+            <div class="ae-stat-box">
+                <div class="ae-stat-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="ae-stat-number">500K+</div>
+                <div class="ae-stat-label">منتج متنوع</div>
+            </div>
+
+            <div class="ae-stat-box">
+                <div class="ae-stat-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="ae-stat-number">10M+</div>
+                <div class="ae-stat-label">طلب مكتمل</div>
+            </div>
+
+            <div class="ae-stat-box">
+                <div class="ae-stat-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <div class="ae-stat-number">98%</div>
+                <div class="ae-stat-label">رضا العملاء</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Story -->
+    <section class="ae-content-section">
+        <div class="ae-section-grid">
+            <div class="ae-section-image">
+                <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600" alt="قصتنا">
+            </div>
+            <div class="ae-section-text">
+                <h2>قصتنا</h2>
+                <p>
+                    بدأت نوش إكسبريس في عام 2015 بهدف توفير تجربة تسوق إلكترونية استثنائية للعملاء في الشرق الأوسط وشمال أفريقيا. منذ البداية، كان هدفنا هو ربط المشترين بأفضل المنتجات بأسعار تنافسية.
+                </p>
+                <p>
+                    بفضل فريقنا المتفاني ورؤيتنا الواضحة، نمونا لنصبح واحدة من أكبر منصات التجارة الإلكترونية في المنطقة، حيث نخدم ملايين العملاء يومياً.
+                </p>
+                <p>
+                    نحن نؤمن بأن التسوق يجب أن يكون سهلاً، آمناً، وممتعاً. لهذا السبب نعمل باستمرار على تحسين تجربة المستخدم وتقديم أفضل الخدمات.
+                </p>
+            </div>
+        </div>
+
+        <div class="ae-section-grid reverse">
+            <div class="ae-section-text">
+                <h2>رؤيتنا</h2>
+                <p>
+                    نطمح لأن نكون المنصة الأولى للتجارة الإلكترونية في العالم العربي، حيث يجد كل عميل ما يبحث عنه بسهولة ويسر.
+                </p>
+                <p>
+                    نسعى لبناء جسور الثقة بين البائعين والمشترين، وتوفير بيئة آمنة وموثوقة للتجارة الإلكترونية.
+                </p>
+                <p>
+                    مستقبل التسوق هو هنا، ونحن ملتزمون بجعله أفضل كل يوم من خلال الابتكار المستمر والاستماع لاحتياجات عملائنا.
+                </p>
+            </div>
+            <div class="ae-section-image">
+                <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=600" alt="رؤيتنا">
+            </div>
+        </div>
+    </section>
+
+    <!-- Values Section -->
+    <section class="ae-values-section">
+        <div class="ae-values-container">
+            <div class="ae-section-header">
+                <h2>قيمنا</h2>
+                <p>المبادئ التي نعمل بها كل يوم</p>
+            </div>
+
+            <div class="ae-values-grid">
+                <div class="ae-value-card">
+                    <div class="ae-value-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>الثقة والأمان</h3>
+                    <p>
+                        نضمن لك معاملات آمنة وحماية بياناتك الشخصية. نحن نأخذ خصوصيتك وأمانك على محمل الجد.
+                    </p>
+                </div>
+
+                <div class="ae-value-card">
+                    <div class="ae-value-icon">
+                        <i class="fas fa-thumbs-up"></i>
+                    </div>
+                    <h3>جودة عالية</h3>
+                    <p>
+                        نختار منتجاتنا بعناية فائقة لنضمن لك الحصول على أفضل جودة بأفضل الأسعار.
+                    </p>
+                </div>
+
+                <div class="ae-value-card">
+                    <div class="ae-value-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>دعم متميز</h3>
+                    <p>
+                        فريق خدمة العملاء جاهز لمساعدتك على مدار الساعة. رضاك هو أولويتنا القصوى.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="ae-team-section">
+        <div class="ae-section-header">
+            <h2>فريقنا</h2>
+            <p>الأشخاص الرائعون وراء نجاحنا</p>
+        </div>
+
+        <div class="ae-team-grid">
+            <div class="ae-team-member">
+                <div class="ae-member-photo">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="ae-member-info">
+                    <div class="ae-member-name">أحمد محمد</div>
+                    <div class="ae-member-role">الرئيس التنفيذي</div>
+                    <div class="ae-member-social">
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-team-member">
+                <div class="ae-member-photo">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="ae-member-info">
+                    <div class="ae-member-name">فاطمة علي</div>
+                    <div class="ae-member-role">مديرة العمليات</div>
+                    <div class="ae-member-social">
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-team-member">
+                <div class="ae-member-photo">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="ae-member-info">
+                    <div class="ae-member-name">خالد السعيد</div>
+                    <div class="ae-member-role">مدير التسويق</div>
+                    <div class="ae-member-social">
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-team-member">
+                <div class="ae-member-photo">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="ae-member-info">
+                    <div class="ae-member-name">سارة أحمد</div>
+                    <div class="ae-member-role">مديرة خدمة العملاء</div>
+                    <div class="ae-member-social">
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-linkedin"></i>
+                        </a>
+                        <a href="#" class="ae-social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

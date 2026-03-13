@@ -1,0 +1,670 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تفاصيل الطلب #{{ order.order_number }} - نوش إكسبريس{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== ORDER DETAIL PAGE ========== */
+    .ae-order-detail-page {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .ae-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ae-orange);
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 20px;
+        transition: all 0.2s;
+    }
+
+    .ae-back-link:hover {
+        gap: 12px;
+    }
+
+    /* ========== ORDER HEADER ========== */
+    .ae-order-header-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    .ae-order-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .ae-order-title-left h1 {
+        font-size: 24px;
+        font-weight: 800;
+        color: #222;
+        margin-bottom: 10px;
+    }
+
+    .ae-order-date {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .ae-order-status-large {
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-pending {
+        background: linear-gradient(90deg, #ffa726, #fb8c00);
+        color: white;
+    }
+
+    .status-processing {
+        background: linear-gradient(90deg, #42a5f5, #1976d2);
+        color: white;
+    }
+
+    .status-shipped {
+        background: linear-gradient(90deg, #ab47bc, #8e24aa);
+        color: white;
+    }
+
+    .status-delivered {
+        background: linear-gradient(90deg, #66bb6a, #43a047);
+        color: white;
+    }
+
+    .status-cancelled {
+        background: linear-gradient(90deg, #ef5350, #e53935);
+        color: white;
+    }
+
+    .ae-order-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .ae-info-box {
+        text-align: center;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 8px;
+    }
+
+    .ae-info-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .ae-info-value {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    /* ========== TRACKING TIMELINE ========== */
+    .ae-tracking-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    .ae-tracking-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .ae-tracking-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .ae-tracking-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    .ae-timeline {
+        position: relative;
+        padding-right: 50px;
+    }
+
+    .ae-timeline-item {
+        position: relative;
+        padding-bottom: 30px;
+    }
+
+    .ae-timeline-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .ae-timeline-marker {
+        position: absolute;
+        right: -50px;
+        top: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        border: 4px solid white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 16px;
+    }
+
+    .ae-timeline-item.active .ae-timeline-marker {
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        animation: pulse 2s infinite;
+    }
+
+    .ae-timeline-item.completed .ae-timeline-marker {
+        background: linear-gradient(135deg, var(--ae-green), #00c853);
+    }
+
+    .ae-timeline-line {
+        position: absolute;
+        right: -30px;
+        top: 45px;
+        bottom: -25px;
+        width: 2px;
+        background: #e0e0e0;
+    }
+
+    .ae-timeline-item:last-child .ae-timeline-line {
+        display: none;
+    }
+
+    .ae-timeline-content {
+        background: #f9f9f9;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .ae-timeline-status {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 5px;
+    }
+
+    .ae-timeline-time {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+    .ae-timeline-desc {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.5;
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.7);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(255, 106, 0, 0);
+        }
+    }
+
+    /* ========== ORDER ITEMS ========== */
+    .ae-items-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+
+    .ae-items-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .ae-items-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(90deg, var(--ae-blue), #1565c0);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .ae-items-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    .ae-items-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .ae-item-row {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        background: #fafafa;
+        border-radius: 8px;
+        align-items: center;
+    }
+
+    .ae-item-image {
+        width: 100px;
+        height: 100px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ae-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .ae-item-details {
+        flex: 1;
+    }
+
+    .ae-item-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 8px;
+    }
+
+    .ae-item-specs {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .ae-item-price-box {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 5px;
+    }
+
+    .ae-item-unit-price {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .ae-item-total-price {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--ae-orange);
+    }
+
+    /* ========== SUMMARY & ADDRESS ========== */
+    .ae-bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .ae-summary-card, .ae-shipping-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .ae-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .ae-card-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(90deg, var(--ae-green), #00c853);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .ae-card-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    .ae-summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        font-size: 14px;
+    }
+
+    .ae-summary-row.total {
+        border-top: 2px solid #f0f0f0;
+        margin-top: 10px;
+        padding-top: 15px;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .ae-summary-label {
+        color: #666;
+    }
+
+    .ae-summary-value {
+        font-weight: 700;
+        color: #222;
+    }
+
+    .ae-summary-row.total .ae-summary-value {
+        color: var(--ae-orange);
+        font-size: 24px;
+    }
+
+    .ae-shipping-info {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #555;
+    }
+
+    .ae-shipping-info strong {
+        color: #222;
+        display: block;
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 992px) {
+        .ae-bottom-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-order-title-row {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .ae-item-row {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .ae-item-price-box {
+            align-items: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-order-detail-page">
+    
+    <a href="{% url 'orders:list' %}" class="ae-back-link">
+        <i class="fas fa-arrow-right"></i>
+        العودة إلى الطلبات
+    </a>
+
+    <!-- Order Header -->
+    <div class="ae-order-header-card">
+        <div class="ae-order-title-row">
+            <div class="ae-order-title-left">
+                <h1>الطلب #{{ order.order_number }}</h1>
+                <div class="ae-order-date">
+                    <i class="far fa-calendar"></i>
+                    تاريخ الطلب: {{ order.created_at|date:"d/m/Y - H:i" }}
+                </div>
+            </div>
+            <span class="ae-order-status-large status-{{ order.status }}">
+                {% if order.status == 'pending' %}
+                <i class="fas fa-clock"></i> قيد الانتظار
+                {% elif order.status == 'processing' %}
+                <i class="fas fa-cog fa-spin"></i> قيد المعالجة
+                {% elif order.status == 'shipped' %}
+                <i class="fas fa-shipping-fast"></i> تم الشحن
+                {% elif order.status == 'delivered' %}
+                <i class="fas fa-check-circle"></i> تم التسليم
+                {% else %}
+                <i class="fas fa-times-circle"></i> ملغى
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="ae-order-info-grid">
+            <div class="ae-info-box">
+                <div class="ae-info-label">المبلغ الإجمالي</div>
+                <div class="ae-info-value">DH {{ order.total_price }}</div>
+            </div>
+            <div class="ae-info-box">
+                <div class="ae-info-label">عدد المنتجات</div>
+                <div class="ae-info-value">{{ order.items.count }} منتج</div>
+            </div>
+            <div class="ae-info-box">
+                <div class="ae-info-label">طريقة الدفع</div>
+                <div class="ae-info-value">{{ order.payment_method }}</div>
+            </div>
+            <div class="ae-info-box">
+                <div class="ae-info-label">رقم التتبع</div>
+                <div class="ae-info-value">#{{ order.tracking_number|default:"---" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Timeline -->
+    <div class="ae-tracking-card">
+        <div class="ae-tracking-header">
+            <div class="ae-tracking-icon">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h2 class="ae-tracking-title">تتبع الشحنة</h2>
+        </div>
+
+        <div class="ae-timeline">
+            <div class="ae-timeline-item completed">
+                <div class="ae-timeline-marker">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="ae-timeline-line"></div>
+                <div class="ae-timeline-content">
+                    <div class="ae-timeline-status">تم تأكيد الطلب</div>
+                    <div class="ae-timeline-time">{{ order.created_at|date:"d/m/Y - H:i" }}</div>
+                    <div class="ae-timeline-desc">تم استلام طلبك وجاري مراجعته</div>
+                </div>
+            </div>
+
+            <div class="ae-timeline-item {% if order.status != 'pending' %}completed{% endif %}">
+                <div class="ae-timeline-marker">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="ae-timeline-line"></div>
+                <div class="ae-timeline-content">
+                    <div class="ae-timeline-status">جاري التجهيز</div>
+                    <div class="ae-timeline-time">15/01/2024 - 10:30</div>
+                    <div class="ae-timeline-desc">جاري تجهيز منتجاتك وتغليفها</div>
+                </div>
+            </div>
+
+            <div class="ae-timeline-item {% if order.status == 'shipped' or order.status == 'delivered' %}completed{% elif order.status == 'processing' %}active{% endif %}">
+                <div class="ae-timeline-marker">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="ae-timeline-line"></div>
+                <div class="ae-timeline-content">
+                    <div class="ae-timeline-status">تم الشحن</div>
+                    <div class="ae-timeline-time">16/01/2024 - 14:00</div>
+                    <div class="ae-timeline-desc">طلبك في الطريق إليك مع شركة الشحن</div>
+                </div>
+            </div>
+
+            <div class="ae-timeline-item {% if order.status == 'delivered' %}completed{% elif order.status == 'shipped' %}active{% endif %}">
+                <div class="ae-timeline-marker">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="ae-timeline-content">
+                    <div class="ae-timeline-status">تم التسليم</div>
+                    {% if order.status == 'delivered' %}
+                    <div class="ae-timeline-time">{{ order.delivered_at|date:"d/m/Y - H:i" }}</div>
+                    <div class="ae-timeline-desc">تم توصيل الطلب بنجاح</div>
+                    {% else %}
+                    <div class="ae-timeline-time">التسليم المتوقع: 18/01/2024</div>
+                    <div class="ae-timeline-desc">في انتظار التسليم</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="ae-items-card">
+        <div class="ae-items-header">
+            <div class="ae-items-icon">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h2 class="ae-items-title">المنتجات المطلوبة</h2>
+        </div>
+
+        <div class="ae-items-list">
+            {% for item in order.items.all %}
+            <div class="ae-item-row">
+                <div class="ae-item-image">
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                </div>
+                <div class="ae-item-details">
+                    <div class="ae-item-name">{{ item.product.name }}</div>
+                    <div class="ae-item-specs">اللون: أسود | المقاس: M</div>
+                    <div class="ae-item-specs">الكمية: {{ item.quantity }}</div>
+                </div>
+                <div class="ae-item-price-box">
+                    <div class="ae-item-unit-price">DH {{ item.price }} × {{ item.quantity }}</div>
+                    <div class="ae-item-total-price">DH {{ item.get_total }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Bottom Grid -->
+    <div class="ae-bottom-grid">
+        
+        <!-- Order Summary -->
+        <div class="ae-summary-card">
+            <div class="ae-card-header">
+                <div class="ae-card-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <h2 class="ae-card-title">ملخص الطلب</h2>
+            </div>
+
+            <div class="ae-summary-row">
+                <span class="ae-summary-label">المجموع الفرعي</span>
+                <span class="ae-summary-value">DH {{ order.subtotal }}</span>
+            </div>
+
+            <div class="ae-summary-row">
+                <span class="ae-summary-label">تكلفة الشحن</span>
+                <span class="ae-summary-value">DH {{ order.shipping_cost|default:"0.00" }}</span>
+            </div>
+
+            <div class="ae-summary-row">
+                <span class="ae-summary-label">الضريبة</span>
+                <span class="ae-summary-value">DH {{ order.tax|default:"0.00" }}</span>
+            </div>
+
+            {% if order.discount %}
+            <div class="ae-summary-row">
+                <span class="ae-summary-label">الخصم</span>
+                <span class="ae-summary-value" style="color: var(--ae-green);">
+                    - DH {{ order.discount }}
+                </span>
+            </div>
+            {% endif %}
+
+            <div class="ae-summary-row total">
+                <span class="ae-summary-label">المجموع الكلي</span>
+                <span class="ae-summary-value">DH {{ order.total_price }}</span>
+            </div>
+        </div>
+
+        <!-- Shipping Info -->
+        <div class="ae-shipping-card">
+            <div class="ae-card-header">
+                <div class="ae-card-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h2 class="ae-card-title">معلومات الشحن</h2>
+            </div>
+
+            <div class="ae-shipping-info">
+                <strong>{{ order.shipping_address.full_name }}</strong>
+                {{ order.shipping_address.phone_number }}
+                
+                <strong>عنوان التوصيل:</strong>
+                {{ order.shipping_address.address_line1 }}
+                {% if order.shipping_address.address_line2 %}
+                <br>{{ order.shipping_address.address_line2 }}
+                {% endif %}
+                <br>{{ order.shipping_address.city }}، {{ order.shipping_address.state }}
+                <br>{{ order.shipping_address.country }} - {{ order.shipping_address.postal_code }}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

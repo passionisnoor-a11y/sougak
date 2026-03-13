@@ -1,0 +1,550 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الدفع - نوش إكسبريس{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== CHECKOUT PAGE ========== */
+    .ae-checkout-page {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .ae-checkout-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .ae-checkout-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #222;
+    }
+
+    /* Progress Steps */
+    .ae-progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        background: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .ae-progress-step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #999;
+    }
+
+    .ae-step-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e9e9e9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .ae-progress-step.active {
+        color: var(--ae-orange);
+    }
+
+    .ae-progress-step.active .ae-step-circle {
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+    }
+
+    .ae-progress-line {
+        flex: 1;
+        height: 2px;
+        background: #e9e9e9;
+    }
+
+    .ae-progress-line.active {
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+    }
+
+    /* Layout */
+    .ae-checkout-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 20px;
+    }
+
+    /* Cards */
+    .ae-card {
+        background: white;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 18px;
+    }
+
+    .ae-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .ae-card-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .ae-card-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #222;
+    }
+
+    /* Address Select */
+    .ae-address-select {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+    }
+
+    .ae-address-option {
+        border: 2px solid #f0f0f0;
+        border-radius: 10px;
+        padding: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+
+    .ae-address-option:hover {
+        border-color: var(--ae-orange);
+        background: #fff8f3;
+    }
+
+    .ae-address-option input {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+    }
+
+    .ae-address-name {
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #222;
+    }
+
+    .ae-address-text {
+        font-size: 13px;
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .ae-default-badge {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(90deg, var(--ae-green), #00c853);
+        padding: 4px 10px;
+        border-radius: 12px;
+    }
+
+    .ae-add-address {
+        border: 2px dashed #e0e0e0;
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+        color: #666;
+        cursor: pointer;
+    }
+
+    .ae-add-address:hover {
+        border-color: var(--ae-orange);
+        color: var(--ae-orange);
+    }
+
+    /* Payment Methods */
+    .ae-payment-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .ae-payment-option {
+        border: 2px solid #f0f0f0;
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ae-payment-option:hover {
+        border-color: var(--ae-orange);
+        background: #fff8f3;
+    }
+
+    .ae-payment-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #f5f5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #666;
+    }
+
+    .ae-payment-title {
+        font-weight: 700;
+        color: #222;
+        font-size: 14px;
+    }
+
+    .ae-payment-sub {
+        font-size: 12px;
+        color: #777;
+    }
+
+    /* Items Table */
+    .ae-items-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ae-items-table th {
+        text-align: right;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #777;
+        padding: 10px 8px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ae-items-table td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #f5f5f5;
+        font-size: 13px;
+        color: #444;
+    }
+
+    .ae-item-name {
+        font-weight: 700;
+        color: #222;
+    }
+
+    /* Summary */
+    .ae-summary {
+        position: sticky;
+        top: 20px;
+    }
+
+    .ae-summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        font-size: 14px;
+        color: #555;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ae-summary-row.total {
+        font-size: 18px;
+        font-weight: 800;
+        color: #222;
+        border-bottom: none;
+    }
+
+    .ae-summary-value {
+        font-weight: 700;
+    }
+
+    .ae-summary-badge {
+        background: #f0fff4;
+        color: #10b981;
+        border: 1px solid #bbf7d0;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-top: 14px;
+    }
+
+    /* Actions */
+    .ae-checkout-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .ae-btn-primary {
+        flex: 1;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ae-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 106, 0, 0.3);
+    }
+
+    .ae-btn-secondary {
+        padding: 14px 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        background: white;
+        color: #666;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 992px) {
+        .ae-checkout-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-progress {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ae-progress-line {
+            display: none;
+        }
+
+        .ae-checkout-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-checkout-page">
+    <div class="ae-checkout-header">
+        <h1 class="ae-checkout-title">إتمام الطلب</h1>
+    </div>
+
+    <div class="ae-progress">
+        <div class="ae-progress-step active">
+            <div class="ae-step-circle">1</div>
+            <span>الشحن</span>
+        </div>
+        <div class="ae-progress-line active"></div>
+        <div class="ae-progress-step active">
+            <div class="ae-step-circle">2</div>
+            <span>الدفع</span>
+        </div>
+        <div class="ae-progress-line"></div>
+        <div class="ae-progress-step">
+            <div class="ae-step-circle">3</div>
+            <span>المراجعة</span>
+        </div>
+    </div>
+
+    <div class="ae-checkout-layout">
+        <div>
+            <form method="post" action="{% url 'orders:create_order' %}" id="checkoutForm">
+                {% csrf_token %}
+
+                <!-- Shipping Address -->
+                <div class="ae-card">
+                    <div class="ae-card-header">
+                        <div class="ae-card-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="ae-card-title">عنوان الشحن</div>
+                    </div>
+
+                    {% if addresses %}
+                    <div class="ae-address-select">
+                        {% for addr in addresses %}
+                        <label class="ae-address-option">
+                            <input type="radio" name="address" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} required>
+                            <div class="ae-address-name">{{ addr.full_name }}</div>
+                            <div class="ae-address-text">{{ addr.address_line1 }}</div>
+                            <div class="ae-address-text">{{ addr.city }}، {{ addr.state }} - {{ addr.country }}</div>
+                            <div class="ae-address-text">{{ addr.phone_number }}</div>
+                            {% if addr.is_default %}
+                            <span class="ae-default-badge">افتراضي</span>
+                            {% endif %}
+                        </label>
+                        {% endfor %}
+                        <div class="ae-add-address" onclick="window.location.href='{% url 'accounts:add_address' %}'">
+                            <i class="fas fa-plus"></i>
+                            إضافة عنوان جديد
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="ae-add-address" onclick="window.location.href='{% url 'accounts:add_address' %}'">
+                        <i class="fas fa-plus"></i>
+                        أضف عنوان شحن أولاً
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Payment Method -->
+                <div class="ae-card">
+                    <div class="ae-card-header">
+                        <div class="ae-card-icon"><i class="fas fa-credit-card"></i></div>
+                        <div class="ae-card-title">طريقة الدفع</div>
+                    </div>
+
+                    <div class="ae-payment-grid">
+                        <label class="ae-payment-option">
+                            <input type="radio" name="payment_method" value="cash_on_delivery" checked>
+                            <div class="ae-payment-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                            <div>
+                                <div class="ae-payment-title">الدفع عند الاستلام</div>
+                                <div class="ae-payment-sub">ادفع بعد وصول الطلب</div>
+                            </div>
+                        </label>
+                        <label class="ae-payment-option">
+                            <input type="radio" name="payment_method" value="credit_card">
+                            <div class="ae-payment-icon"><i class="fas fa-credit-card"></i></div>
+                            <div>
+                                <div class="ae-payment-title">بطاقة ائتمان</div>
+                                <div class="ae-payment-sub">Visa / Mastercard</div>
+                            </div>
+                        </label>
+                        <label class="ae-payment-option">
+                            <input type="radio" name="payment_method" value="paypal">
+                            <div class="ae-payment-icon"><i class="fab fa-paypal"></i></div>
+                            <div>
+                                <div class="ae-payment-title">PayPal</div>
+                                <div class="ae-payment-sub">الدفع الآمن عبر PayPal</div>
+                            </div>
+                        </label>
+                        <label class="ae-payment-option">
+                            <input type="radio" name="payment_method" value="bank_transfer">
+                            <div class="ae-payment-icon"><i class="fas fa-university"></i></div>
+                            <div>
+                                <div class="ae-payment-title">تحويل بنكي</div>
+                                <div class="ae-payment-sub">تحويل مباشر للحساب</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Review Items -->
+                <div class="ae-card">
+                    <div class="ae-card-header">
+                        <div class="ae-card-icon"><i class="fas fa-box"></i></div>
+                        <div class="ae-card-title">مراجعة الطلب</div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="ae-items-table">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>السعر</th>
+                                    <th>الكمية</th>
+                                    <th>الإجمالي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart.items.all %}
+                                <tr>
+                                    <td class="ae-item-name">{{ item.product.name }}</td>
+                                    <td>
+                                        {% if item.product.discount_price %}
+                                            {{ item.product.discount_price }} DH
+                                        {% else %}
+                                            {{ item.product.price }} DH
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ item.get_total_price }} DH</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="ae-checkout-actions">
+                        <button type="submit" class="ae-btn-primary">
+                            <i class="fas fa-check-circle"></i>
+                            إتمام الطلب
+                        </button>
+                        <a href="{% url 'cart:cart_view' %}" class="ae-btn-secondary">
+                            <i class="fas fa-arrow-right"></i>
+                            العودة للسلة
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Summary -->
+        <div class="ae-summary">
+            <div class="ae-card">
+                <div class="ae-card-header">
+                    <div class="ae-card-icon"><i class="fas fa-receipt"></i></div>
+                    <div class="ae-card-title">ملخص الطلب</div>
+                </div>
+
+                <div class="ae-summary-row">
+                    <span>المجموع الفرعي</span>
+                    <span class="ae-summary-value">{{ total_price }} DH</span>
+                </div>
+                <div class="ae-summary-row">
+                    <span>الشحن</span>
+                    <span class="ae-summary-value" style="color: var(--ae-green);">مجاني</span>
+                </div>
+                <div class="ae-summary-row">
+                    <span>الضريبة</span>
+                    <span class="ae-summary-value">0.00 DH</span>
+                </div>
+                <div class="ae-summary-row total">
+                    <span>إجمالي الدفع</span>
+                    <span>{{ total_price }} DH</span>
+                </div>
+
+                <div class="ae-summary-badge">
+                    <i class="fas fa-shield-alt"></i>
+                    الدفع مؤمن بنسبة 100%
+                </div>
+                <div class="ae-summary-badge" style="background:#eff6ff;color:#2563eb;border-color:#bfdbfe;">
+                    <i class="fas fa-truck-fast"></i>
+                    توصيل سريع وإرجاع خلال 14 يوم
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

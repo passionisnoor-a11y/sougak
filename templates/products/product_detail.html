@@ -1,0 +1,1929 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - نوش إكسبریس{% endblock %}
+
+{% block extra_css %}
+<style>
+    .qty-form { display: none; }
+    
+    :root {
+        --ae-orange: #ff6a00;
+        --ae-red: #ff4747;
+        --ae-green: #00a843;
+        --ae-blue: #0066cc;
+    }
+
+    /* ========== PAGE LAYOUT ========== */
+    .ae-product-page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+
+    /* ========== BREADCRUMB ========== */
+    .ae-breadcrumb {
+        background: white;
+        padding: 10px 20px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-size: 12px;
+    }
+
+    .ae-breadcrumb a {
+        color: #666;
+        text-decoration: none;
+    }
+
+    .ae-breadcrumb a:hover {
+        color: var(--ae-orange);
+    }
+
+    .ae-breadcrumb-sep {
+        margin: 0 6px;
+        color: #ccc;
+    }
+
+    /* ========== MAIN GRID ========== */
+    .ae-product-grid {
+        display: grid;
+        grid-template-columns: 500px 1fr 320px;
+        gap: 15px;
+    }
+
+    /* ========== IMAGE GALLERY ========== */
+    .ae-gallery {
+        background: white;
+        border-radius: 4px;
+        padding: 15px;
+    }
+
+    .ae-main-image-box {
+        position: relative;
+        width: 100%;
+        height: 500px;
+        border: 1px solid #f0f0f0;
+        border-radius: 4px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+    }
+
+    .ae-main-image {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .ae-discount-tag {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: var(--ae-red);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .ae-thumbnails {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+    }
+
+    .ae-thumb {
+        width: 56px;
+        height: 56px;
+        border: 2px solid #e8e8e8;
+        border-radius: 3px;
+        cursor: pointer;
+        flex-shrink: 0;
+        overflow: hidden;
+        background: white;
+        transition: border-color 0.2s;
+    }
+
+    .ae-thumb:hover,
+    .ae-thumb.active {
+        border-color: var(--ae-orange);
+    }
+
+    .ae-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    /* ========== PRODUCT INFO ========== */
+    .ae-product-info {
+        background: white;
+        border-radius: 4px;
+        padding: 20px 24px;
+    }
+
+    .ae-product-title {
+        font-size: 18px;
+        font-weight: 400;
+        color: #222;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    /* Rating & Sales */
+    .ae-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 16px;
+    }
+
+    .ae-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+    }
+
+    .ae-stars {
+        color: #ff9900;
+    }
+
+    .ae-rating-num {
+        color: var(--ae-orange);
+        text-decoration: underline;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .ae-review-count {
+        color: #999;
+    }
+
+    .ae-sold {
+        color: #999;
+        font-size: 14px;
+    }
+
+    .ae-sold strong {
+        color: #222;
+        font-weight: 600;
+    }
+
+    /* Best Price Badge */
+    .ae-best-price-badge {
+        background: linear-gradient(90deg, #fff4e6, #ffe8cc);
+        border: 1px solid #ffd699;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #ff8800;
+        font-weight: 600;
+        margin-bottom: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Price Section */
+    .ae-price-box {
+        margin-bottom: 20px;
+    }
+
+    .ae-price-main {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .ae-current-price {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--ae-red);
+    }
+
+    .ae-price-currency {
+        font-size: 16px;
+    }
+
+    .ae-original-price {
+        font-size: 16px;
+        color: #999;
+        text-decoration: line-through;
+    }
+
+    .ae-discount-percent {
+        background: var(--ae-red);
+        color: white;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .ae-price-note {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 12px;
+    }
+
+    /* Coupon */
+    .ae-coupon-box {
+        background: linear-gradient(90deg, #fff5f5, #ffe8e8);
+        border: 1px solid #ffcccc;
+        padding: 10px 12px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .ae-coupon-tag {
+        background: linear-gradient(135deg, var(--ae-red), var(--ae-orange));
+        color: white;
+        padding: 3px 10px;
+        border-radius: 3px;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    .ae-coupon-text {
+        color: var(--ae-red);
+        font-weight: 600;
+    }
+
+    /* Color Selection */
+    .ae-variant-section {
+        margin: 24px 0;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ae-variant-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 12px;
+    }
+
+    .ae-variant-label span {
+        color: #999;
+        font-weight: 400;
+    }
+
+    .ae-variant-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        max-height: 180px;
+        overflow: hidden;
+        transition: max-height 0.3s;
+    }
+
+    .ae-variant-grid.expanded {
+        max-height: 1000px;
+    }
+
+    .ae-variant-item {
+        aspect-ratio: 1;
+        border: 2px solid #e8e8e8;
+        border-radius: 4px;
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.2s;
+        background: white;
+    }
+
+    .ae-variant-item:hover {
+        border-color: var(--ae-orange);
+    }
+
+    .ae-variant-item.active {
+        border-color: var(--ae-red);
+        box-shadow: 0 0 0 1px var(--ae-red);
+    }
+
+    .ae-variant-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .ae-show-more {
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    .ae-show-more-btn {
+        background: none;
+        border: none;
+        color: var(--ae-orange);
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+    /* Quantity */
+    .ae-quantity-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .ae-qty-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .ae-qty-control {
+        display: flex;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+    }
+
+    .ae-qty-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: #f5f5f5;
+        cursor: pointer;
+        font-size: 16px;
+        color: #666;
+        transition: all 0.2s;
+    }
+
+    .ae-qty-btn:hover:not(:disabled) {
+        background: #e8e8e8;
+        color: var(--ae-orange);
+    }
+
+    .ae-qty-btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .ae-qty-input {
+        width: 45px;
+        height: 32px;
+        border: none;
+        border-left: 1px solid #e8e8e8;
+        border-right: 1px solid #e8e8e8;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .ae-stock-text {
+        font-size: 13px;
+        color: #999;
+    }
+
+    .ae-stock-available {
+        color: var(--ae-green);
+        font-weight: 600;
+    }
+
+    /* Action Buttons */
+    .ae-action-btns {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .ae-btn-buy {
+        flex: 1;
+        padding: 12px 24px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .ae-btn-buy:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(255, 106, 0, 0.3);
+    }
+
+    .ae-btn-cart {
+        flex: 1;
+        padding: 12px 24px;
+        background: white;
+        color: var(--ae-orange);
+        border: 1px solid var(--ae-orange);
+        border-radius: 4px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ae-btn-cart:hover {
+        background: #fff5f0;
+    }
+
+    .ae-btn-share {
+        padding: 12px 16px;
+        background: white;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 18px;
+        color: #666;
+        transition: all 0.2s;
+    }
+
+    .ae-btn-share:hover {
+        color: var(--ae-orange);
+        border-color: var(--ae-orange);
+    }
+
+    /* Services */
+    .ae-services {
+        display: grid;
+        gap: 10px;
+    }
+
+    .ae-service-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: #fafafa;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+
+    .ae-service-icon {
+        width: 28px;
+        height: 28px;
+        background: var(--ae-orange);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .ae-service-text {
+        color: #333;
+    }
+
+    /* ========== RIGHT SIDEBAR ========== */
+    .ae-sidebar {
+        display: grid;
+        gap: 15px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .ae-sidebar-card {
+        background: white;
+        border-radius: 4px;
+        padding: 16px;
+        border: 1px solid #f0f0f0;
+    }
+
+    .ae-sidebar-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* Seller Info */
+    .ae-seller-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .ae-seller-avatar {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .ae-seller-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .ae-seller-stats {
+        font-size: 12px;
+        color: #666;
+        margin-top: 3px;
+    }
+
+    .ae-seller-rating {
+        color: var(--ae-green);
+        font-weight: 600;
+    }
+
+    .ae-seller-btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .ae-seller-btn {
+        padding: 8px 12px;
+        background: white;
+        border: 1px solid var(--ae-orange);
+        border-radius: 4px;
+        color: var(--ae-orange);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+
+    .ae-seller-btn:hover {
+        background: #fff5f0;
+    }
+
+    /* Shipping Info */
+    .ae-shipping-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f5f5f5;
+        font-size: 13px;
+    }
+
+    .ae-shipping-row:last-child {
+        border-bottom: none;
+    }
+
+    .ae-shipping-label {
+        color: #999;
+    }
+
+    .ae-shipping-value {
+        font-weight: 600;
+        color: #222;
+        text-align: left;
+    }
+
+    .ae-shipping-free {
+        color: var(--ae-green);
+    }
+
+    .ae-shipping-date {
+        font-size: 12px;
+        color: #666;
+        margin-top: 3px;
+    }
+
+    /* Protection */
+    .ae-protection {
+        background: #f0f9ff;
+        padding: 12px;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--ae-blue);
+        margin-top: 12px;
+    }
+
+    .ae-protection strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    /* ========== TABS ========== */
+    .ae-tabs {
+        background: white;
+        border-radius: 4px;
+        margin-top: 15px;
+    }
+
+    .ae-tabs-nav {
+        display: flex;
+        border-bottom: 2px solid #f0f0f0;
+        padding: 0 20px;
+    }
+
+    .ae-tab-btn {
+        padding: 14px 20px;
+        border: none;
+        background: none;
+        font-size: 14px;
+        font-weight: 600;
+        color: #999;
+        cursor: pointer;
+        position: relative;
+        transition: color 0.2s;
+    }
+
+    .ae-tab-btn.active {
+        color: var(--ae-orange);
+    }
+
+    .ae-tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--ae-orange);
+    }
+
+    .ae-tab-content {
+        padding: 20px;
+        display: none;
+    }
+
+    .ae-tab-content.active {
+        display: block;
+    }
+
+    /* Reviews Summary */
+    .ae-review-summary {
+        display: flex;
+        gap: 40px;
+        padding: 20px;
+        background: #fafafa;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+
+    .ae-review-score {
+        text-align: center;
+    }
+
+    .ae-score-big {
+        font-size: 44px;
+        font-weight: 700;
+        color: var(--ae-orange);
+        line-height: 1;
+    }
+
+    .ae-score-stars {
+        color: #ff9900;
+        font-size: 16px;
+        margin: 8px 0;
+    }
+
+    .ae-score-count {
+        font-size: 13px;
+        color: #999;
+    }
+
+    .ae-review-bars {
+        flex: 1;
+    }
+
+    .ae-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .ae-bar-label {
+        color: #666;
+        width: 50px;
+    }
+
+    .ae-bar-bg {
+        flex: 1;
+        height: 6px;
+        background: #e8e8e8;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .ae-bar-fill {
+        height: 100%;
+        background: var(--ae-orange);
+    }
+
+    .ae-bar-count {
+        color: #999;
+        width: 30px;
+        text-align: left;
+    }
+
+    /* Review Item */
+    .ae-review-item {
+        padding: 16px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ae-review-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .ae-reviewer-avatar {
+        width: 36px;
+        height: 36px;
+        background: #ddd;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .ae-reviewer-name {
+        font-weight: 600;
+        color: #222;
+        font-size: 13px;
+    }
+
+    .ae-review-date {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .ae-review-stars {
+        color: #ff9900;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .ae-review-text {
+        font-size: 13px;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .ae-review-variant {
+        display: inline-block;
+        background: #f5f5f5;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-size: 12px;
+        color: #666;
+        margin-top: 8px;
+    }
+
+    .ae-review-images {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+    }
+
+    .ae-review-img {
+        width: 70px;
+        height: 70px;
+        border-radius: 3px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 1px solid #f0f0f0;
+    }
+
+    .ae-review-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Specifications */
+    .ae-specs-table {
+        width: 100%;
+    }
+
+    .ae-spec-row {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .ae-spec-label,
+    .ae-spec-value {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .ae-spec-label {
+        background: #fafafa;
+        color: #666;
+        font-weight: 600;
+    }
+
+    .ae-spec-value {
+        color: #222;
+    }
+
+    /* Related Products */
+    .ae-related {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .ae-related-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 16px;
+    }
+
+    .ae-related-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+    }
+
+    /* ========== FAQ SECTION ========== */
+    .ae-faq {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .ae-faq-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 16px;
+    }
+
+    .ae-faq-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .ae-faq-item {
+        border-left: 3px solid var(--ae-orange);
+        padding: 12px 16px;
+        background: #fafafa;
+        border-radius: 3px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ae-faq-item:hover {
+        background: #f0f0f0;
+    }
+
+    .ae-faq-question {
+        font-size: 13px;
+        font-weight: 600;
+        color: #222;
+        margin-bottom: 4px;
+    }
+
+    .ae-faq-answer {
+        font-size: 12px;
+        color: #666;
+        line-height: 1.5;
+        display: none;
+    }
+
+    .ae-faq-answer.show {
+        display: block;
+    }
+
+    /* ========== TRUST BADGES ========== */
+    .ae-trust-section {
+        background: white;
+        border-radius: 4px;
+        padding: 16px;
+        margin-top: 15px;
+    }
+
+    .ae-trust-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 12px;
+    }
+
+    .ae-trust-badges {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .ae-trust-badge {
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        padding: 12px;
+        text-align: center;
+        background: #fafafa;
+        transition: all 0.2s;
+    }
+
+    .ae-trust-badge:hover {
+        border-color: var(--ae-orange);
+        background: white;
+    }
+
+    .ae-trust-icon {
+        font-size: 28px;
+        color: var(--ae-orange);
+        margin-bottom: 8px;
+    }
+
+    .ae-trust-text {
+        font-size: 12px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    /* ========== SPECIFICATIONS DETAIL ========== */
+    .ae-specs-detail {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    .ae-specs-detail-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 16px;
+    }
+
+    .ae-spec-group {
+        margin-bottom: 16px;
+    }
+
+    .ae-spec-group-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    /* ========== ADVANCED OPTIONS ========== */
+    .ae-options-section {
+        background: white;
+        border-radius: 4px;
+        padding: 16px;
+        margin: 12px 0;
+    }
+
+    .ae-option-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f5f5f5;
+    }
+
+    .ae-option-row:last-child {
+        border-bottom: none;
+    }
+
+    .ae-option-label {
+        font-size: 14px;
+        color: #222;
+        font-weight: 500;
+    }
+
+    .ae-option-control input[type="checkbox"],
+    .ae-option-control input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--ae-orange);
+    }
+
+    .ae-option-value {
+        font-size: 13px;
+        color: #666;
+    }
+
+    /* ========== DELIVERY DETAILS ========== */
+    .ae-delivery-box {
+        background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
+        border: 1px solid #b3e5fc;
+        border-radius: 4px;
+        padding: 12px;
+        margin: 12px 0;
+        font-size: 13px;
+        color: var(--ae-blue);
+    }
+
+    .ae-delivery-box strong {
+        display: block;
+        color: var(--ae-blue);
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1200px) {
+        .ae-product-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-sidebar {
+            position: static;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-product-page {
+            padding: 10px;
+        }
+
+        .ae-main-image-box {
+            height: 350px;
+        }
+
+        .ae-product-title {
+            font-size: 16px;
+        }
+
+        .ae-current-price {
+            font-size: 28px;
+        }
+
+        .ae-action-btns {
+            flex-direction: column;
+        }
+
+        .ae-sidebar {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-product-page">
+    
+    <!-- Breadcrumb -->
+    <nav class="ae-breadcrumb">
+        <a href="{% url 'pages:home' %}">الرئيسية</a>
+        <span class="ae-breadcrumb-sep">›</span>
+        <a href="{% url 'products:product_list' %}">جميع المنتجات</a>
+        {% if product.category %}
+        <span class="ae-breadcrumb-sep">›</span>
+        <a href="{% url 'products:category_detail' product.category.slug %}">{{ product.category.name }}</a>
+        {% endif %}
+        <span class="ae-breadcrumb-sep">›</span>
+        <span style="color: #222;">{{ product.name|truncatechars:60 }}</span>
+    </nav>
+
+    <!-- Main Grid -->
+    <div class="ae-product-grid">
+        
+        <!-- Left: Image Gallery -->
+        <div class="ae-gallery">
+            <div class="ae-main-image-box">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="ae-main-image" id="mainImg">
+                {% else %}
+                <img src="https://via.placeholder.com/500?text=No+Image" alt="{{ product.name }}" class="ae-main-image" id="mainImg">
+                {% endif %}
+                
+                {% if product.get_discount_percentage > 0 %}
+                <div class="ae-discount-tag">خصم {{ product.get_discount_percentage }}%</div>
+                {% endif %}
+            </div>
+
+            <div class="ae-thumbnails">
+                {% if product.image %}
+                <div class="ae-thumb active" onclick="changeImage('{{ product.image.url }}', this)">
+                    <img src="{{ product.image.url }}" alt="">
+                </div>
+                {% endif %}
+                
+                {% for img in product.images.all %}
+                <div class="ae-thumb" onclick="changeImage('{{ img.image.url }}', this)">
+                    <img src="{{ img.image.url }}" alt="">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Center: Product Info -->
+        <div class="ae-product-info">
+            <h1 class="ae-product-title">{{ product.name }}</h1>
+
+            <!-- Rating & Sales -->
+            <div class="ae-meta-row">
+                <div class="ae-rating">
+                    <span class="ae-stars">
+                        {% for i in "12345" %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </span>
+                    <span class="ae-rating-num">{{ product.rating|default:"4.7" }}</span>
+                    <span class="ae-review-count">{{ product.num_reviews|default:"63" }} التقييمات</span>
+                </div>
+                <div class="ae-sold">
+                    <strong>{{ product.num_reviews|default:"600"|add:"+50" }}</strong> مُباع
+                </div>
+            </div>
+
+            <!-- Best Price Badge -->
+            {% if product.discount_price %}
+            <div class="ae-best-price-badge">
+                <i class="fas fa-award"></i>
+                أفضل سعر في عروض مماثلة
+            </div>
+            {% endif %}
+
+            <!-- Price -->
+            <div class="ae-price-box">
+                <div class="ae-price-main">
+                    {% if product.discount_price %}
+                    <span class="ae-current-price">
+                        <span class="ae-price-currency">DH</span> {{ product.discount_price }}
+                    </span>
+                    <span class="ae-discount-percent">خصم {{ product.get_discount_percentage }}%</span>
+                    <span class="ae-original-price">DH {{ product.price }}</span>
+                    {% else %}
+                    <span class="ae-current-price">
+                        <span class="ae-price-currency">DH</span> {{ product.price }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="ae-price-note">السعر المعروض قبل الضرائب</div>
+
+                {% if product.discount_price %}
+                <div class="ae-coupon-box">
+                    <span class="ae-coupon-tag">كوبون</span>
+                    <span class="ae-coupon-text">خصم {{ product.price|add:"-"|add:product.discount_price }} DH على الطلبات فوق 150 DH</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Color/Variant Selection -->
+            {% if product.attributes.all %}
+            <div class="ae-variant-section">
+                <div class="ae-variant-label">
+                    {{ product.attributes.first.name }}: <span>يرجى الاختيار</span>
+                </div>
+                <div class="ae-variant-grid" id="variantGrid">
+                    {% for attr in product.attributes.all %}
+                    <div class="ae-variant-item" onclick="selectVariant(this)" title="{{ attr.value }}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ attr.value }}">
+                        {% else %}
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 11px; color: #999; text-align: center; padding: 4px;">
+                            {{ attr.value }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if product.attributes.count > 6 %}
+                <div class="ae-show-more">
+                    <button class="ae-show-more-btn" onclick="toggleVariants()">
+                        <span id="showMoreText">عرض المزيد <i class="fas fa-chevron-down"></i></span>
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Quantity -->
+            <div class="ae-quantity-row">
+                <span class="ae-qty-label">الكمية:</span>
+                <div class="ae-qty-control">
+                    <button class="ae-qty-btn" onclick="decreaseQty()" id="minusBtn">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <input type="number" class="ae-qty-input" id="qtyInput" value="1" min="1" max="{{ product.stock }}" readonly>
+                    <button class="ae-qty-btn" onclick="increaseQty()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <span class="ae-stock-text">
+                    {% if product.stock > 0 %}
+                    يتوفر <span class="ae-stock-available">{{ product.stock }}</span>
+                    {% else %}
+                    <span style="color: var(--ae-red);">نفذت الكمية</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="ae-action-btns">
+                <button class="ae-btn-buy" onclick="buyNow()">
+                    شراء الآن
+                </button>
+                <button class="ae-btn-cart" onclick="addToCart()">
+                    أضف إلى السلة
+                </button>
+                <button class="ae-btn-share" onclick="shareProduct()" title="مشاركة">
+                    <i class="fas fa-share-alt"></i>
+                </button>
+            </div>
+
+            <!-- Hidden Form for Adding to Cart -->
+            <form id="addToCartForm" method="POST" action="{% url 'cart:add_to_cart' product.id %}" class="qty-form">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" id="cartQty" value="1">
+            </form>
+
+            <!-- Services -->
+            <div class="ae-services">
+                <div class="ae-service-item">
+                    <div class="ae-service-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div class="ae-service-text">
+                        <strong>شحن مجاني</strong> للطلبات فوق 200 DH
+                    </div>
+                </div>
+
+                <div class="ae-service-item">
+                    <div class="ae-service-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="ae-service-text">
+                        <strong>حماية المشتري</strong> - ضمان استرجاع الأموال
+                    </div>
+                </div>
+
+                <div class="ae-service-item">
+                    <div class="ae-service-icon">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <div class="ae-service-text">
+                        <strong>إرجاع مجاني</strong> خلال 15 يوم من الاستلام
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Options -->
+            <div class="ae-options-section">
+                <div class="ae-option-row">
+                    <label class="ae-option-label">
+                        <i class="fas fa-cubes" style="color: var(--ae-orange); margin-left: 6px;"></i>
+                        إضافة خيارات شراء إضافية
+                    </label>
+                    <div class="ae-option-control">
+                        <input type="checkbox" id="extendWarranty">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery Info Box -->
+            <div class="ae-delivery-box">
+                <strong><i class="fas fa-check-circle"></i> معلومات مهمة عن التسليم</strong>
+                <div style="margin-top: 6px;">
+                    عند الشراء، سيتم معالجة طلبك في أقل من ساعة. يتم الشحن بطريقة آمنة وسريعة مع ضمان سلامة المنتج.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Seller & Shipping -->
+        <div class="ae-sidebar">
+            
+            <!-- Seller Card -->
+            <div class="ae-sidebar-card">
+                <div class="ae-sidebar-title">مُباع بواسطة</div>
+                
+                <div class="ae-seller-header">
+                    <div class="ae-seller-avatar">
+                        {{ product.seller.username|first|upper }}
+                    </div>
+                    <div>
+                        <div class="ae-seller-name">{{ product.seller.username }}</div>
+                        <div class="ae-seller-stats">
+                            <span class="ae-seller-rating">95.4%</span> تقييم إيجابي | 
+                            <span>{{ product.seller.products.count|add:"800" }} متابعون</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ae-seller-btns">
+                    <button class="ae-seller-btn">
+                        <i class="fas fa-user-plus"></i> المتابعة
+                    </button>
+                    <button class="ae-seller-btn">
+                        <i class="fas fa-envelope"></i> رسالة
+                    </button>
+                </div>
+
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; font-size: 12px; color: #666;">
+                    <div style="margin-bottom: 8px;">
+                        <strong>معلومات البائع:</strong>
+                    </div>
+                    <div style="margin-bottom: 6px;">
+                        <i class="fas fa-check-circle" style="color: var(--ae-green);"></i> معروض بشكل شرعي منذ 5 سنوات
+                    </div>
+                    <div style="margin-bottom: 6px;">
+                        <i class="fas fa-star" style="color: var(--ae-orange);"></i> متوسط التقييم: 4.8/5
+                    </div>
+                    <div>
+                        <i class="fas fa-clock" style="color: var(--ae-orange);"></i> وقت الرد: أقل من ساعة
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Card -->
+            <div class="ae-sidebar-card">
+                <div class="ae-sidebar-title">التزام الخدمة</div>
+                
+                <div class="ae-shipping-row">
+                    <span class="ae-shipping-label">
+                        <i class="fas fa-truck" style="margin-left: 6px; color: var(--ae-orange);"></i> الشحن:
+                    </span>
+                    <span class="ae-shipping-value ae-shipping-free">مجاني</span>
+                </div>
+
+                <div class="ae-shipping-row">
+                    <span class="ae-shipping-label">
+                        <i class="fas fa-calendar-alt" style="margin-left: 6px; color: var(--ae-orange);"></i> التسليم:
+                    </span>
+                    <div class="ae-shipping-value">
+                        <div>3-5 أيام عمل</div>
+                        <div class="ae-shipping-date">تقريباً حتى {{ "2026-03-01"|date:"j F" }}</div>
+                    </div>
+                </div>
+
+                <div class="ae-shipping-row">
+                    <span class="ae-shipping-label">
+                        <i class="fas fa-map-marker-alt" style="margin-left: 6px; color: var(--ae-orange);"></i> المنطقة:
+                    </span>
+                    <span class="ae-shipping-value">جميع أنحاء المغرب</span>
+                </div>
+
+                <div style="padding-top: 12px; border-top: 1px solid #f0f0f0; margin-top: 12px;">
+                    <a href="#" style="color: var(--ae-orange); font-size: 13px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <span>اقرأ سياسة الإرجاع والاسترداد</span>
+                        <i class="fas fa-chevron-left" style="font-size: 11px;"></i>
+                    </a>
+                </div>
+
+                <div class="ae-protection">
+                    <i class="fas fa-shield-check" style="font-size: 20px; margin-bottom: 6px;"></i>
+                    <strong>الأمان والخصوصية</strong>
+                    <div>نحن لا نشارك بياناتك الشخصية مع أي أطراف ثالثة</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Section -->
+    <div class="ae-tabs">
+        <div class="ae-tabs-nav">
+            <button class="ae-tab-btn active" onclick="switchTab('reviews')">
+                تقييمات العملاء ({{ product.num_reviews|default:"63" }})
+            </button>
+            <button class="ae-tab-btn" onclick="switchTab('specs')">
+                المواصفات
+            </button>
+            <button class="ae-tab-btn" onclick="switchTab('overview')">
+                نظرة عامة
+            </button>
+            <button class="ae-tab-btn" onclick="switchTab('store')">
+                متجر
+            </button>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div class="ae-tab-content active" id="reviews">
+            <!-- Review Summary -->
+            <div class="ae-review-summary">
+                <div class="ae-review-score">
+                    <div class="ae-score-big">{{ product.rating|default:"4.7" }}</div>
+                    <div class="ae-score-stars">
+                        {% for i in "12345" %}
+                        <i class="fas fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <div class="ae-score-count">{{ product.num_reviews|default:"63" }} التصنيفات</div>
+                </div>
+
+                <div class="ae-review-bars">
+                    <div class="ae-bar-row">
+                        <span class="ae-bar-label">5 نجوم</span>
+                        <div class="ae-bar-bg">
+                            <div class="ae-bar-fill" style="width: 80%;"></div>
+                        </div>
+                        <span class="ae-bar-count">50</span>
+                    </div>
+                    <div class="ae-bar-row">
+                        <span class="ae-bar-label">4 نجوم</span>
+                        <div class="ae-bar-bg">
+                            <div class="ae-bar-fill" style="width: 12%;"></div>
+                        </div>
+                        <span class="ae-bar-count">8</span>
+                    </div>
+                    <div class="ae-bar-row">
+                        <span class="ae-bar-label">3 نجوم</span>
+                        <div class="ae-bar-bg">
+                            <div class="ae-bar-fill" style="width: 5%;"></div>
+                        </div>
+                        <span class="ae-bar-count">3</span>
+                    </div>
+                    <div class="ae-bar-row">
+                        <span class="ae-bar-label">2 نجمتين</span>
+                        <div class="ae-bar-bg">
+                            <div class="ae-bar-fill" style="width: 2%;"></div>
+                        </div>
+                        <span class="ae-bar-count">1</span>
+                    </div>
+                    <div class="ae-bar-row">
+                        <span class="ae-bar-label">1 نجمة</span>
+                        <div class="ae-bar-bg">
+                            <div class="ae-bar-fill" style="width: 1%;"></div>
+                        </div>
+                        <span class="ae-bar-count">1</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ask a Question Button -->
+            <div style="margin-bottom: 20px; text-align: center;">
+                <button class="ae-btn-cart" style="width: auto; padding: 10px 24px; font-size: 14px;" onclick="toggleQuestionForm()">
+                    <i class="fas fa-question-circle"></i> اسأل عن هذا المنتج
+                </button>
+            </div>
+
+            <!-- Individual Reviews -->
+            <div class="ae-review-item">
+                <div class="ae-review-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="ae-review-variant">Metal color: العتيقة مطلي بالبرونز</div>
+                <div class="ae-review-text" style="margin-top: 10px;">
+                    أوصي بالبائع، تم تسليم البضاعة بسرعة وفي حالة ممتازة. شكرًا لك!
+                </div>
+                <div class="ae-review-images">
+                    {% if product.image %}
+                    <div class="ae-review-img">
+                        <img src="{{ product.image.url }}" alt="">
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="ae-review-header" style="margin-top: 12px;">
+                    <div class="ae-reviewer-avatar" style="background: var(--ae-orange);">S</div>
+                    <div>
+                        <div class="ae-reviewer-name">S***r</div>
+                        <div class="ae-review-date">01 أكتوبر 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-review-item">
+                <div class="ae-review-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="ae-review-variant">Metal color: أزرق</div>
+                <div class="ae-review-text" style="margin-top: 10px;">
+                    أوصي بالبائع، تم تسليم البضاعة بسرعة. شكرًا لك!
+                </div>
+                <div class="ae-review-images">
+                    {% if product.image %}
+                    <div class="ae-review-img">
+                        <img src="{{ product.image.url }}" alt="">
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="ae-review-header" style="margin-top: 12px;">
+                    <div class="ae-reviewer-avatar" style="background: var(--ae-red);">S</div>
+                    <div>
+                        <div class="ae-reviewer-name">S***r</div>
+                        <div class="ae-review-date">01 أكتوبر 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ae-review-item">
+                <div class="ae-review-stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="ae-review-variant">Metal color: مطلي بالفضة العتيقة</div>
+                <div class="ae-review-text" style="margin-top: 10px;">
+                    لطالما اشتريت هذا المنتج وهو لطيف جدًا وكما هو موصوف.
+                </div>
+                <div class="ae-review-header" style="margin-top: 12px;">
+                    <div class="ae-reviewer-avatar" style="background: var(--ae-green);">A</div>
+                    <div>
+                        <div class="ae-reviewer-name">A***a</div>
+                        <div class="ae-review-date">21 ديسمبر 2025</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Specifications Tab -->
+        <div class="ae-tab-content" id="specs">
+            <div class="ae-specs-table">
+                {% for attr in product.attributes.all %}
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">{{ attr.name }}</div>
+                    <div class="ae-spec-value">{{ attr.value }}</div>
+                </div>
+                {% empty %}
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">المواد الكيميائية عالية القلق</div>
+                    <div class="ae-spec-value">لا شيء</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">المادة</div>
+                    <div class="ae-spec-value">معدن</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">نوع المعادن</div>
+                    <div class="ae-spec-value">نحاس</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">Origin</div>
+                    <div class="ae-spec-value">CN (المنشأ)</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="ae-tab-content" id="overview">
+            <div style="line-height: 1.8; color: #333;">
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 15px;">نظرة عامة</h3>
+                {{ product.description|linebreaks }}
+            </div>
+        </div>
+
+        <!-- Store Tab -->
+        <div class="ae-tab-content" id="store">
+            <div style="text-align: center; padding: 40px;">
+                <div class="ae-seller-avatar" style="width: 80px; height: 80px; font-size: 32px; margin: 0 auto 15px;">
+                    {{ product.seller.username|first|upper }}
+                </div>
+                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">{{ product.seller.username }}</h3>
+                <div style="color: #666; font-size: 14px; margin-bottom: 20px;">
+                    <span class="ae-seller-rating">95.4%</span> تقييم إيجابي | {{ product.seller.products.count|add:"800" }} متابعون
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <span style="font-size: 24px; font-weight: 700; color: #222;">{{ product.seller.products.count }}</span>
+                    <div style="color: #666; font-size: 14px;">منتج في المتجر</div>
+                </div>
+                <button class="ae-btn-cart" style="width: auto; padding: 12px 40px;">
+                    <i class="fas fa-store me-2"></i>
+                    زيارة المتجر
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="ae-faq">
+        <div class="ae-faq-title">
+            <i class="fas fa-question-circle"></i> الأسئلة الشائعة
+        </div>
+        <div class="ae-faq-grid">
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">هل هذا المنتج أصلي؟</div>
+                <div class="ae-faq-answer">نعم، جميع منتجاتنا أصلية وموثقة 100% من المورد الموثوق. نحن نضمن أصالة المنتج.</div>
+            </div>
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">كم مدة الشحن؟</div>
+                <div class="ae-faq-answer">يتم الشحن خلال 3-5 أيام عمل بعد تأكيد الطلب. قد يختلف حسب الموقع الجغرافي.</div>
+            </div>
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">هل يوجد ضمان للمنتج؟</div>
+                <div class="ae-faq-answer">نعم، لدينا ضمان تام على جميع المنتجات. إذا كان هناك عيب، يمكنك إرجاعه واستعادة أموالك.</div>
+            </div>
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">كيف يمكنني إرجاع المنتج؟</div>
+                <div class="ae-faq-answer">يمكنك إرجاع المنتج خلال 15 يوم من الاستقبال بدون أي أسئلة. الشحن العائد مجاني للمنتجات المعيبة.</div>
+            </div>
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">هل يمكنني تغيير طلبي؟</div>
+                <div class="ae-faq-answer">يمكنك إلغاء أو تعديل الطلب قبل بدء الشحن. اتصل بخدمة العملاء لمساعدتك.</div>
+            </div>
+            <div class="ae-faq-item" onclick="toggleFAQ(this)">
+                <div class="ae-faq-question">هل يتوفر الدفع الآمن؟</div>
+                <div class="ae-faq-answer">نعم، نستخدم بوابات دفع آمنة ومشفرة. بيانات الدفع محمية والعملية آمنة تماماً.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Badges -->
+    <div class="ae-trust-section">
+        <div class="ae-trust-title">
+            <i class="fas fa-shield-alt"></i> شهادات الأمان والثقة
+        </div>
+        <div class="ae-trust-badges">
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-lock"></i></div>
+                <div class="ae-trust-text">عملية دفع آمنة</div>
+            </div>
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-redo-alt"></i></div>
+                <div class="ae-trust-text">إرجاع مجاني 15 يوم</div>
+            </div>
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="ae-trust-text">منتجات موثقة</div>
+            </div>
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-headset"></i></div>
+                <div class="ae-trust-text">خدمة عملاء 24/7</div>
+            </div>
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-truck"></i></div>
+                <div class="ae-trust-text">شحن سريع وآمن</div>
+            </div>
+            <div class="ae-trust-badge">
+                <div class="ae-trust-icon"><i class="fas fa-award"></i></div>
+                <div class="ae-trust-text">ضمان أفضل سعر</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Specifications -->
+    <div class="ae-specs-detail">
+        <div class="ae-specs-detail-title">
+            <i class="fas fa-list"></i> تفاصيل شاملة عن المنتج
+        </div>
+        
+        <div class="ae-spec-group">
+            <div class="ae-spec-group-title">المواصفات الأساسية</div>
+            <div class="ae-specs-table">
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">الاسم</div>
+                    <div class="ae-spec-value">{{ product.name }}</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">فئة المنتج</div>
+                    <div class="ae-spec-value">{{ product.category.name }}</div>
+                </div>
+                {% if product.attributes.all %}
+                {% for attr in product.attributes.all %}
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">{{ attr.name }}</div>
+                    <div class="ae-spec-value">{{ attr.value }}</div>
+                </div>
+                {% endfor %}
+                {% endif %}
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">حالة المنتج</div>
+                    <div class="ae-spec-value">جديد</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">الضمان</div>
+                    <div class="ae-spec-value">12 شهر</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ae-spec-group">
+            <div class="ae-spec-group-title">معلومات الشحن</div>
+            <div class="ae-specs-table">
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">متاح للشحن</div>
+                    <div class="ae-spec-value" style="color: var(--ae-green); font-weight: 600;">
+                        <i class="fas fa-check-circle"></i> نعم - شحن مجاني فوق 200 DH
+                    </div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">وقت الشحن المتوقع</div>
+                    <div class="ae-spec-value">3-5 أيام عمل</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">مناطق التغطية</div>
+                    <div class="ae-spec-value">جميع أنحاء المغرب</div>
+                </div>
+                <div class="ae-spec-row">
+                    <div class="ae-spec-label">طرق الدفع</div>
+                    <div class="ae-spec-value">كاش عند الاستلام، بطاقة ائتمان، PayPal</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="ae-related">
+        <h2 class="ae-related-title">ربما تحب أيضاً</h2>
+        <div class="ae-related-grid">
+            {% for related in product.category.products.all|slice:":6" %}
+            {% if related.id != product.id %}
+            <a href="{% url 'products:product_detail' related.slug %}" class="product-card" style="text-decoration: none;">
+                <div class="product-image-wrapper">
+                    {% if related.image %}
+                    <img src="{{ related.image.url }}" alt="{{ related.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/180" alt="{{ related.name }}" class="product-image">
+                    {% endif %}
+                    {% if related.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ related.get_discount_percentage }}%</div>
+                    {% endif %}
+                </div>
+                <div style="padding: 10px;">
+                    <div class="product-title" style="font-size: 13px; margin-bottom: 8px; color: #222;">
+                        {{ related.name|truncatechars:50 }}
+                    </div>
+                    <div class="product-price-row">
+                        {% if related.discount_price %}
+                        <span class="product-price">DH {{ related.discount_price }}</span>
+                        <span class="product-original-price" style="font-size: 12px;">DH {{ related.price }}</span>
+                        {% else %}
+                        <span class="product-price">DH {{ related.price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Image Gallery
+function changeImage(src, thumb) {
+    document.getElementById('mainImg').src = src;
+    document.querySelectorAll('.ae-thumb').forEach(t => t.classList.remove('active'));
+    if (thumb) thumb.classList.add('active');
+}
+
+// Variant Selection
+function selectVariant(elem) {
+    const container = elem.parentElement;
+    container.querySelectorAll('.ae-variant-item').forEach(item => item.classList.remove('active'));
+    elem.classList.add('active');
+}
+
+// Show More Variants
+function toggleVariants() {
+    const grid = document.getElementById('variantGrid');
+    const text = document.getElementById('showMoreText');
+    
+    if (grid.classList.contains('expanded')) {
+        grid.classList.remove('expanded');
+        text.innerHTML = 'عرض المزيد <i class="fas fa-chevron-down"></i>';
+    } else {
+        grid.classList.add('expanded');
+        text.innerHTML = 'عرض أقل <i class="fas fa-chevron-up"></i>';
+    }
+}
+
+// Quantity Controls
+function increaseQty() {
+    const input = document.getElementById('qtyInput');
+    const max = parseInt(input.max);
+    if (parseInt(input.value) < max) {
+        input.value = parseInt(input.value) + 1;
+    }
+    updateQtyButtons();
+}
+
+function decreaseQty() {
+    const input = document.getElementById('qtyInput');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+    updateQtyButtons();
+}
+
+function updateQtyButtons() {
+    const input = document.getElementById('qtyInput');
+    const minusBtn = document.getElementById('minusBtn');
+    minusBtn.disabled = parseInt(input.value) <= 1;
+}
+
+// Tab Switching
+function switchTab(tabName) {
+    document.querySelectorAll('.ae-tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.ae-tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabName).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// Actions
+function addToCart() {
+    const qty = document.getElementById('qtyInput').value;
+    const stock = parseInt(document.getElementById('qtyInput').max);
+    
+    if (!qty || parseInt(qty) < 1) {
+        alert('الرجاء إدخال كمية صحيحة!');
+        return;
+    }
+    
+    if (parseInt(qty) > stock) {
+        alert('الكمية المتاحة: ' + stock);
+        return;
+    }
+    
+    document.getElementById('cartQty').value = qty;
+    document.getElementById('addToCartForm').submit();
+}
+
+function buyNow() {
+    const qty = document.getElementById('qtyInput').value;
+    const stock = parseInt(document.getElementById('qtyInput').max);
+    
+    if (!qty || parseInt(qty) < 1) {
+        alert('الرجاء إدخال كمية صحيحة!');
+        return;
+    }
+    
+    if (parseInt(qty) > stock) {
+        alert('الكمية المتاحة: ' + stock);
+        return;
+    }
+    
+    // إضافة فوري إلى السلة والانتقال إلى الدفع
+    document.getElementById('cartQty').value = qty;
+    const form = document.getElementById('addToCartForm');
+    
+    // تعديل action للانتقال إلى checkout بدلاً من عرض السلة
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = '{% url "cart:checkout" %}';
+        } else {
+            alert(data.message || 'حدث خطأ');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('حدث خطأ. الرجاء المحاولة مرة أخرى.');
+    });
+}
+
+function shareProduct() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ product.name }}',
+            url: window.location.href
+        });
+    } else {
+        alert('نسخ رابط المنتج: ' + window.location.href);
+    }
+}
+
+// Initialize
+updateQtyButtons();
+
+// FAQ Toggle
+function toggleFAQ(elem) {
+    const answer = elem.querySelector('.ae-faq-answer');
+    answer.classList.toggle('show');
+}
+
+// Question Form Toggle
+function toggleQuestionForm() {
+    alert('شكراً لك! يمكنك إرسال أسئلتك من خلال صفحة الدعم. سيتم الرد عليك في وقت قريب.');
+}
+</script>
+{% endblock %}

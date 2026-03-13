@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #FF6B35, #004E89); color: white; padding: 20px; text-align: center; border-radius: 5px; }
+        .content { margin: 20px 0; }
+        .footer { background: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; }
+        .product-list { background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>⭐ ما رأيك بطلبك؟</h2>
+        </div>
+        
+        <div class="content">
+            <p>مرحباً {{ customer_name }}</p>
+            <p>نأمل أن تكون مسروراً بطلبك! نود أن نعرف تقييمك وملاحظاتك.</p>
+            
+            <h3>📦 المنتجات في الطلب:</h3>
+            <div class="product-list">
+                {% for item in items %}
+                <p><strong>{{ item.product.name }}</strong></p>
+                {% endfor %}
+            </div>
+            
+            <p>يمكنك إضافة تقييم ومراجعة لكل منتج من خلال متجرك الشخصي.</p>
+            
+            <h3>💝 حافز خاص:</h3>
+            <p>إذا قمت بكتابة مراجعة مفيدة، قد تحصل على رصيد لاستخدامه في عملية شراء قادمة!</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 نوش إكسبريس. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+</body>
+</html>

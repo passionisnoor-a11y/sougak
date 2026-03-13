@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}فشل الدفع - نوش إكسبريس{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center p-5">
+                    <!-- أيقونة الفشل -->
+                    <div class="mb-4">
+                        <div class="display-1 text-danger">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                    
+                    <h2 class="card-title text-danger mb-3">فشل الدفع ❌</h2>
+                    
+                    <p class="card-text text-muted mb-4">
+                        للأسف، فشل الدفع. يرجى محاولة مرة أخرى باستخدام بيانات مختلفة.
+                    </p>
+                    
+                    <!-- تفاصيل الخطأ -->
+                    <div class="bg-light p-4 rounded mb-4">
+                        <div class="alert alert-danger">
+                            <strong>سبب الفشل:</strong>
+                            {% if payment.notes %}
+                                {{ payment.notes }}
+                            {% else %}
+                                تحقق من بيانات بطاقتك أو اتصل بالدعم
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- معلومات الطلب -->
+                    <div class="bg-light p-4 rounded mb-4">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <p class="text-muted mb-1">رقم الطلب</p>
+                                <h5 class="text-dark">#{{ order.order_number }}</h5>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-1">المبلغ</p>
+                                <h5 class="text-dark">{{ payment.amount }} ر.س</h5>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- نصائح -->
+                    <div class="alert alert-warning" role="alert">
+                        <strong>نصائح للدفع الناجح:</strong>
+                        <ul class="mb-0 mt-2 text-start">
+                            <li>تأكد من صحة بيانات البطاقة</li>
+                            <li>تحقق من أن رصيد البطاقة كافٍ</li>
+                            <li>قد تحتاج للتحقق الثنائي من بنكك</li>
+                            <li>جرب طريقة دفع مختلفة</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- الأزرار -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'payment:payment_page' order.id %}" class="btn btn-danger btn-lg">
+                            <i class="fas fa-redo"></i> حاول الدفع مرة أخرى
+                        </a>
+                        <a href="{% url 'order_detail' order.id %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-arrow-left"></i> العودة للطلب
+                        </a>
+                        <a href="mailto:support@noshexpress.com" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-envelope"></i> اتصل بالدعم
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

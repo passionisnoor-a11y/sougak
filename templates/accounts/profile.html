@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}الملف الشخصي - متجر آلي{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">الملف الشخصي</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p><strong>الاسم:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong>اسم المستخدم:</strong> {{ user.username }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p><strong>البريد الإلكتروني:</strong> {{ user.email }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong>الهاتف:</strong> {{ profile.phone }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <p><strong>المدينة:</strong> {{ profile.city }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p><strong>الدولة:</strong> {{ profile.country }}</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>العنوان:</strong> {{ profile.address }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>السيرة الذاتية:</strong> {{ profile.bio }}</p>
+                    </div>
+                    <a href="{% url 'accounts:edit_profile' %}" class="btn btn-primary">تعديل الملف</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">عناويني</h3>
+                </div>
+                <div class="card-body">
+                    {% if addresses %}
+                        <ul class="list-group">
+                            {% for address in addresses %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ address.full_name }}</strong>
+                                        <p class="mb-0 small">{{ address.city }}, {{ address.country }}</p>
+                                    </div>
+                                    <a href="{% url 'accounts:edit_address' address.id %}" class="btn btn-sm btn-link">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">لا توجد عناوين</p>
+                    {% endif %}
+                    <a href="{% url 'accounts:add_address' %}" class="btn btn-success w-100 mt-3">
+                        <i class="fas fa-plus"></i> إضافة عنوان جديد
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

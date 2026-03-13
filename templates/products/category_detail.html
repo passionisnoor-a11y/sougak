@@ -1,0 +1,650 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} - نوش إكسبریس{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== CATEGORY PAGE ========== */
+    .ae-category-page {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f5f5f5;
+    }
+
+    /* ========== BREADCRUMB ========== */
+    .ae-breadcrumb {
+        background: white;
+        padding: 12px 20px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        font-size: 12px;
+    }
+
+    .ae-breadcrumb a {
+        color: #666;
+        text-decoration: none;
+    }
+
+    .ae-breadcrumb a:hover {
+        color: var(--ae-orange);
+    }
+
+    .ae-breadcrumb-sep {
+        margin: 0 6px;
+        color: #ccc;
+    }
+
+    /* ========== CATEGORY HEADER ========== */
+    .ae-category-header {
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        padding: 40px 30px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        color: white;
+        text-align: center;
+    }
+
+    .ae-category-title {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .ae-category-desc {
+        font-size: 16px;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .ae-category-stats {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 20px;
+    }
+
+    .ae-stat-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .ae-stat-item i {
+        font-size: 18px;
+    }
+
+    /* ========== FILTERS BAR ========== */
+    .ae-filters-bar {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .ae-results-count {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .ae-results-count strong {
+        color: #222;
+        font-weight: 700;
+    }
+
+    .ae-filters-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .ae-view-toggle {
+        display: flex;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .ae-view-btn {
+        padding: 8px 14px;
+        border: none;
+        background: white;
+        cursor: pointer;
+        font-size: 16px;
+        color: #999;
+        transition: all 0.2s;
+    }
+
+    .ae-view-btn.active {
+        background: var(--ae-orange);
+        color: white;
+    }
+
+    .ae-sort-select {
+        padding: 8px 14px;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+        background: white;
+        color: #666;
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .ae-category-content {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 20px;
+    }
+
+    /* ========== SIDEBAR FILTERS ========== */
+    .ae-filters-sidebar {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .ae-filter-section {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .ae-filter-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .ae-filter-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 15px;
+    }
+
+    .ae-filter-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #666;
+        transition: color 0.2s;
+    }
+
+    .ae-filter-option:hover {
+        color: var(--ae-orange);
+    }
+
+    .ae-filter-option input {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+    }
+
+    .ae-filter-count {
+        margin-right: auto;
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Price Range */
+    .ae-price-inputs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .ae-price-input {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .ae-btn-apply {
+        width: 100%;
+        padding: 8px;
+        background: var(--ae-orange);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .ae-btn-apply:hover {
+        background: var(--ae-red);
+    }
+
+    /* Rating Filter */
+    .ae-rating-filter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid #f0f0f0;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-bottom: 8px;
+        transition: all 0.2s;
+    }
+
+    .ae-rating-filter:hover {
+        border-color: var(--ae-orange);
+        background: #fff5f0;
+    }
+
+    .ae-rating-stars {
+        color: #ffa500;
+        font-size: 13px;
+    }
+
+    .ae-btn-clear {
+        width: 100%;
+        padding: 10px;
+        background: white;
+        border: 1px solid var(--ae-orange);
+        color: var(--ae-orange);
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 15px;
+    }
+
+    .ae-btn-clear:hover {
+        background: var(--ae-orange);
+        color: white;
+    }
+
+    /* ========== PRODUCTS GRID ========== */
+    .ae-products-area {
+        background: white;
+        border-radius: 4px;
+        padding: 20px;
+    }
+
+    .ae-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    /* Empty State */
+    .ae-empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .ae-empty-icon {
+        font-size: 80px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .ae-empty-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .ae-empty-text {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .ae-btn-browse {
+        padding: 12px 30px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        border: none;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* ========== PAGINATION ========== */
+    .ae-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .ae-page-btn {
+        padding: 8px 12px;
+        border: 1px solid #e8e8e8;
+        background: white;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #666;
+        transition: all 0.2s;
+    }
+
+    .ae-page-btn:hover:not(:disabled) {
+        border-color: var(--ae-orange);
+        color: var(--ae-orange);
+    }
+
+    .ae-page-btn.active {
+        background: var(--ae-orange);
+        color: white;
+        border-color: var(--ae-orange);
+    }
+
+    .ae-page-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1200px) {
+        .ae-products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+    }
+
+    @media (max-width: 992px) {
+        .ae-category-content {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-filters-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-category-page {
+            padding: 10px;
+        }
+
+        .ae-category-header {
+            padding: 30px 20px;
+        }
+
+        .ae-category-title {
+            font-size: 24px;
+        }
+
+        .ae-products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-category-page">
+
+    <!-- Breadcrumb -->
+    <nav class="ae-breadcrumb">
+        <a href="{% url 'pages:home' %}">الرئيسية</a>
+        <span class="ae-breadcrumb-sep">›</span>
+        <a href="{% url 'products:product_list' %}">جميع المنتجات</a>
+        <span class="ae-breadcrumb-sep">›</span>
+        <span style="color: #222;">{{ category.name }}</span>
+    </nav>
+
+    <!-- Category Header -->
+    <div class="ae-category-header">
+        <h1 class="ae-category-title">{{ category.name }}</h1>
+        {% if category.description %}
+        <p class="ae-category-desc">{{ category.description }}</p>
+        {% endif %}
+        <div class="ae-category-stats">
+            <div class="ae-stat-item">
+                <i class="fas fa-box"></i>
+                <span><strong>{{ products.count }}</strong> منتج</span>
+            </div>
+            <div class="ae-stat-item">
+                <i class="fas fa-star"></i>
+                <span>تقييم <strong>4.8</strong></span>
+            </div>
+            <div class="ae-stat-item">
+                <i class="fas fa-shipping-fast"></i>
+                <span>شحن <strong>مجاني</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="ae-filters-bar">
+        <div class="ae-results-count">
+            <strong>{{ products.count }}</strong> منتج متاح
+        </div>
+
+        <div class="ae-filters-right">
+            <div class="ae-view-toggle">
+                <button class="ae-view-btn active" onclick="setView('grid')">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button class="ae-view-btn" onclick="setView('list')">
+                    <i class="fas fa-list"></i>
+                </button>
+            </div>
+
+            <select class="ae-sort-select" onchange="sortProducts(this.value)">
+                <option value="">الترتيب حسب</option>
+                <option value="price_low">السعر: من الأقل للأعلى</option>
+                <option value="price_high">السعر: من الأعلى للأقل</option>
+                <option value="newest">الأحدث</option>
+                <option value="popular">الأكثر مبيعاً</option>
+                <option value="rating">الأعلى تقييماً</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ae-category-content">
+        <!-- Sidebar Filters -->
+        <aside class="ae-filters-sidebar">
+            <div class="ae-filter-section">
+                <h3 class="ae-filter-title">نطاق السعر</h3>
+                <div class="ae-price-inputs">
+                    <input type="number" class="ae-price-input" placeholder="من" value="0">
+                    <input type="number" class="ae-price-input" placeholder="إلى" value="10000">
+                </div>
+                <button class="ae-btn-apply">تطبيق</button>
+            </div>
+
+            <div class="ae-filter-section">
+                <h3 class="ae-filter-title">التقييم</h3>
+                <div class="ae-rating-filter">
+                    <input type="radio" name="rating">
+                    <div class="ae-rating-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <span>فأكثر</span>
+                </div>
+
+                <div class="ae-rating-filter">
+                    <input type="radio" name="rating">
+                    <div class="ae-rating-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <span>فأكثر</span>
+                </div>
+
+                <div class="ae-rating-filter">
+                    <input type="radio" name="rating">
+                    <div class="ae-rating-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="far fa-star"></i>
+                        <i class="far fa-star"></i>
+                    </div>
+                    <span>فأكثر</span>
+                </div>
+            </div>
+
+            <div class="ae-filter-section">
+                <h3 class="ae-filter-title">الحالة</h3>
+                <div class="ae-filter-option">
+                    <input type="checkbox">
+                    <label>جديد</label>
+                </div>
+                <div class="ae-filter-option">
+                    <input type="checkbox">
+                    <label>تخفيضات</label>
+                </div>
+                <div class="ae-filter-option">
+                    <input type="checkbox">
+                    <label>شحن مجاني</label>
+                </div>
+            </div>
+
+            <button class="ae-btn-clear">
+                <i class="fas fa-redo me-2"></i>
+                إعادة تعيين
+            </button>
+        </aside>
+
+        <!-- Products Area -->
+        <div class="ae-products-area">
+            {% if products %}
+            <div class="ae-products-grid" id="productsGrid">
+                {% for product in products %}
+                <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                        {% else %}
+                        <img src="https://via.placeholder.com/200?text={{ product.name|slice:':1' }}" alt="{{ product.name }}" class="product-image">
+                        {% endif %}
+                        
+                        {% if product.get_discount_percentage > 0 %}
+                        <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                        {% endif %}
+
+                        <div class="product-quick-actions">
+                            <button class="quick-action-btn" title="أضف إلى المفضلة">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="quick-action-btn" title="إضافة سريعة">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="product-info">
+                        <div class="product-title">{{ product.name }}</div>
+                        
+                        <div class="product-rating">
+                            <span class="rating-stars">
+                                {% for i in "12345" %}
+                                <i class="fas fa-star"></i>
+                                {% endfor %}
+                            </span>
+                            <span class="rating-number">({{ product.num_reviews|default:"0" }})</span>
+                        </div>
+
+                        <div class="product-price-row">
+                            {% if product.discount_price %}
+                            <span class="product-price">
+                                <span class="product-price-currency">DH</span> {{ product.discount_price }}
+                            </span>
+                            <span class="product-original-price">DH {{ product.price }}</span>
+                            {% else %}
+                            <span class="product-price">
+                                <span class="product-price-currency">DH</span> {{ product.price }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="product-meta">
+                            <span class="shipping-badge">
+                                <i class="fas fa-shipping-fast"></i>
+                                شحن مجاني
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            <div class="ae-pagination">
+                <button class="ae-page-btn" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="ae-page-btn active">1</button>
+                <button class="ae-page-btn">2</button>
+                <button class="ae-page-btn">3</button>
+                <button class="ae-page-btn">...</button>
+                <button class="ae-page-btn">10</button>
+                <button class="ae-page-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="ae-empty-state">
+                <div class="ae-empty-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3 class="ae-empty-title">لا توجد منتجات في هذه الفئة</h3>
+                <p class="ae-empty-text">جرب تصفح الفئات الأخرى أو العودة للصفحة الرئيسية</p>
+                <button class="ae-btn-browse" onclick="window.location.href='{% url 'pages:home' %}'">
+                    العودة للرئيسية
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+function setView(viewType) {
+    const grid = document.getElementById('productsGrid');
+    const buttons = document.querySelectorAll('.ae-view-btn');
+    
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    
+    if (viewType === 'list') {
+        grid.classList.add('list-view');
+    } else {
+        grid.classList.remove('list-view');
+    }
+}
+
+function sortProducts(sortType) {
+    console.log('Sorting by:', sortType);
+    // Add AJAX sorting logic
+}
+</script>
+{% endblock %}

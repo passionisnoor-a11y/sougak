@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الدفع - نوش إكسبريس{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- ملخص الطلب -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">🛒 ملخص الطلب</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.price }} ر.س</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ item.price|multiply:item.quantity }} ر.س</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <hr>
+                    
+                    <!-- التفاصيل المالية -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>السعر الأساسي:</span>
+                                <strong>{{ order.total_price }} ر.س</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>الشحن:</span>
+                                <strong>{{ order.shipping_cost }} ر.س</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>الضريبة:</span>
+                                <strong>{{ order.tax }} ر.س</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>الخصم:</span>
+                                <strong class="text-success">-{{ order.discount }} ر.س</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">المبلغ الإجمالي المستحق</h6>
+                                    <h4 class="text-primary">{{ order.total_price|add:order.shipping_cost }} ر.س</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- نموذج الدفع -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">💳 معلومات الدفع</h5>
+                </div>
+                <div class="card-body">
+                    <div id="card-element" class="form-control py-3 px-0" style="height: 40px;"></div>
+                    <div id="card-errors" class="text-danger mt-2"></div>
+                    
+                    <!-- معلومات الفاتورة -->
+                    <div class="mt-4">
+                        <h6>عنوان التسليم:</h6>
+                        {% if order.shipping_address %}
+                            <p>
+                                {{ order.shipping_address.street }}<br>
+                                {{ order.shipping_address.city }}, {{ order.shipping_address.state }}<br>
+                                {{ order.shipping_address.postal_code }}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- جانب الدفع -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📋 طرق الدفع</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Stripe -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="payment_method" id="stripe" value="stripe" checked>
+                        <label class="form-check-label" for="stripe">
+                            <strong>💳 بطاقة ائتمان (Stripe)</strong>
+                            <small class="d-block text-muted">آمن وسريع</small>
+                        </label>
+                    </div>
+                    
+                    <!-- COD -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod">
+                        <label class="form-check-label" for="cod">
+                            <strong>🚚 الدفع عند الاستلام</strong>
+                            <small class="d-block text-muted">ادفع عند وصول الطلب</small>
+                        </label>
+                    </div>
+                    
+                    <!-- Bank Transfer -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="payment_method" id="bank" value="bank_transfer">
+                        <label class="form-check-label" for="bank">
+                            <strong>🏦 تحويل بنكي</strong>
+                            <small class="d-block text-muted">تحويل مباشر إلى حسابنا</small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- أزرار الإجراء -->
+    <div class="row mt-4">
+        <div class="col-lg-8">
+            <div class="d-flex gap-2">
+                <button type="button" id="submit-btn" class="btn btn-lg btn-success flex-grow-1">
+                    <i class="fas fa-lock"></i> إتمام الدفع الآن
+                </button>
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-lg btn-secondary">
+                    العودة
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stripe JS -->
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+const stripe = Stripe('{{ stripe_public_key }}');
+const elements = stripe.elements();
+const cardElement = elements.create('card', {
+    style: {
+        base: {
+            fontSize: '16px',
+            color: '#424770',
+        },
+        invalid: {
+            color: '#fa755a',
+        },
+    },
+});
+cardElement.mount('#card-element');
+
+// معالجة الأخطاء
+cardElement.addEventListener('change', function(event) {
+    const displayError = document.getElementById('card-errors');
+    if (event.error) {
+        displayError.textContent = event.error.message;
+    } else {
+        displayError.textContent = '';
+    }
+});
+
+// معالجة الإرسال
+document.getElementById('submit-btn').addEventListener('click', async function() {
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+    
+    if (paymentMethod === 'stripe') {
+        // إنشاء payment method
+        const { paymentMethod: pm } = await stripe.createPaymentMethod({
+            type: 'card',
+            card: cardElement,
+        });
+        
+        if (pm.error) {
+            alert(pm.error.message);
+            return;
+        }
+        
+        // إرسال للخادم
+        const response = await fetch('{% url "payment:process_payment" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                order_id: {{ order.id }},
+                payment_intent_id: '{{ client_secret }}'
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            window.location.href = '{% url "payment:success" order.id %}';
+        } else {
+            alert(data.message);
+        }
+    } else {
+        // معالجة طرق الدفع الأخرى
+        alert('سيتم تفعيل هذه الطريقة قريباً');
+    }
+});
+</script>
+{% endblock %}

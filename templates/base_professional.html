@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}نوش إكسبریس - متجر إلكترونيات موثوق{% endblock %}</title>
+    
+    <!-- Bootstrap CSS RTL -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+:root {
+    --primary: #FF6B35;
+    --primary-dark: #E55A24;
+    --secondary: #004E89;
+    --secondary-light: #1E90FF;
+    --bg-light: #F5F5F5;
+    --bg-white: #FFFFFF;
+    --text-dark: #222222;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --border-gray: #E4E4E4;
+    --success: #4CAF50;
+    --danger: #F44336;
+    --warning: #FF9800;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', '-apple-system', 'BlinkMacSystemFont', 'Helvetica Neue', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+        /* ===================== TOP BAR ===================== */
+        .nosh-top-bar {
+            background: linear-gradient(90deg, #1a1a1a, #2d2d2d);
+            color: #ffffff;
+            font-size: 0.875rem;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1000;
+        }
+
+        .nosh-top-bar .container-fluid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nosh-top-left {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nosh-top-left a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nosh-top-left a:hover {
+            color: var(--primary);
+            transform: translateX(-3px);
+        }
+
+        .nosh-top-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nosh-social-icons a {
+            color: #ffffff;
+            text-decoration: none;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .nosh-social-icons a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* ===================== MAIN NAVBAR ===================== */
+        .nosh-navbar {
+            background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+            box-shadow: var(--shadow-md);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            border-bottom: 2px solid var(--border-gray);
+        }
+
+        .nosh-navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Logo */
+        .nosh-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 1.8rem;
+            font-weight: 800;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .nosh-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nosh-logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nosh-logo-text {
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        /* Search Bar */
+        .nosh-search-wrapper {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .nosh-search-bar {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid var(--border-gray);
+            border-radius: 25px;
+            padding: 0 15px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nosh-search-bar:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nosh-search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            padding: 12px 0;
+            width: 100%;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .nosh-search-bar input::placeholder {
+            color: var(--text-light);
+        }
+
+        .nosh-search-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .nosh-search-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Navbar Icons */
+        .nosh-navbar-icons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .nosh-nav-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .nosh-nav-icon:hover {
+            background: var(--bg-light);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nosh-cart-badge {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nosh-nav-text {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        /* Dropdown Menu */
+        .nosh-dropdown {
+            position: relative;
+        }
+
+        .nosh-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            min-width: 220px;
+            margin-top: 10px;
+            display: none;
+            z-index: 1001;
+            border: 1px solid var(--border-gray);
+            overflow: hidden;
+        }
+
+        .nosh-dropdown:hover .nosh-dropdown-menu {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nosh-dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .nosh-dropdown-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .nosh-dropdown-menu a:hover {
+            background: var(--bg-light);
+            color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        /* ===================== CATEGORY BAR ===================== */
+        .nosh-category-bar {
+            background: white;
+            border-bottom: 2px solid var(--border-gray);
+            padding: 0;
+            position: sticky;
+            top: 80px;
+            z-index: 99;
+        }
+
+        .nosh-category-content {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nosh-category-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nosh-category-btn {
+            height: 50px;
+            padding: 0 18px;
+            border: none;
+            background: white;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .nosh-category-btn:hover,
+        .nosh-category-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-width: 768px) {
+            .nosh-top-bar {
+                padding: 8px 0;
+                font-size: 0.75rem;
+            }
+
+            .nosh-top-left,
+            .nosh-top-right {
+                gap: 15px;
+            }
+
+            .nosh-navbar-content {
+                gap: 10px;
+                flex-direction: column;
+            }
+
+            .nosh-search-wrapper {
+                max-width: 100%;
+                order: 3;
+                width: 100%;
+            }
+
+            .nosh-navbar-icons {
+                gap: 10px;
+            }
+
+            .nosh-nav-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .nosh-category-bar {
+                top: 140px;
+            }
+
+            .nosh-category-btn {
+                font-size: 0.85rem;
+                padding: 0 14px;
+                height: 45px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nosh-top-left {
+                flex-direction: column;
+                gap: 8px;
+                font-size: 0.7rem;
+            }
+
+            .nosh-logo {
+                font-size: 1.4rem;
+            }
+
+            .nosh-logo-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .nosh-search-bar {
+                padding: 0 10px;
+            }
+
+            .nosh-search-btn {
+                width: 32px;
+                height: 32px;
+            }
+
+            .nosh-nav-icon {
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        /* ===================== UTILITY ===================== */
+        body {
+            background-color: var(--bg-light);
+        }
+
+        .container-fluid {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        @media (min-width: 992px) {
+            .container-fluid {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- TOP BAR -->
+    <div class="nosh-top-bar">
+        <div class="container-fluid">
+            <div class="nosh-top-left">
+                <a href="tel:+966123456789" title="اتصل بنا">
+                    <i class="fas fa-phone"></i>
+                    <span>+966-12-345-6789</span>
+                </a>
+                <a href="mailto:support@nosh.com" title="بريد إلكتروني">
+                    <i class="fas fa-envelope"></i>
+                    <span>support@nosh.com</span>
+                </a>
+            </div>
+            <div class="nosh-top-right">
+                <div class="nosh-social-icons">
+                    <a href="#" title="تويتر"><i class="fab fa-twitter"></i></a>
+                    <a href="#" title="فيسبوك"><i class="fab fa-facebook"></i></a>
+                    <a href="#" title="إنستغرام"><i class="fab fa-instagram"></i></a>
+                    <a href="#" title="يوتيوب"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <div class="nosh-navbar">
+        <div class="container-fluid">
+            <div class="nosh-navbar-content">
+                <!-- Logo -->
+                <a href="{% url 'pages:home' %}" class="nosh-logo">
+                    <div class="nosh-logo-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <span class="nosh-logo-text">نوش</span>إكسبریس
+                </a>
+
+                <!-- Search Bar -->
+                <div class="nosh-search-wrapper">
+                    <form method="get" action="{% url 'products:search' %}">
+                        <div class="nosh-search-bar">
+                            <input 
+                                type="text" 
+                                name="q" 
+                                placeholder="ابحث عن منتجات، متاجر، عروض..." 
+                                required
+                            >
+                            <button type="submit" class="nosh-search-btn" title="بحث">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Icons -->
+                <div class="nosh-navbar-icons">
+                    <!-- Notifications -->
+                    <a href="#" class="nosh-nav-icon" title="الإشعارات">
+                        <i class="fas fa-bell"></i>
+                        <span class="nosh-cart-badge">3</span>
+                    </a>
+
+                    <!-- Cart -->
+                    <a href="{% url 'cart:cart_view' %}" class="nosh-nav-icon" title="السلة">
+                        <i class="fas fa-shopping-cart"></i>
+                        {% if request.user.cart.items.count %}
+                            <span class="nosh-cart-badge">{{ request.user.cart.items.count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- User Account -->
+                    {% if user.is_authenticated %}
+                        <div class="nosh-dropdown">
+                            <a href="#" class="nosh-nav-icon" title="الحساب الشخصي">
+                                <i class="fas fa-user-circle"></i>
+                            </a>
+                            <div class="nosh-dropdown-menu" style="direction: rtl;">
+                                <a href="{% url 'accounts:profile' %}">
+                                    <i class="fas fa-user" style="color: var(--primary);"></i> ملفي الشخصي
+                                </a>
+                                <a href="{% url 'accounts:addresses_list' %}">
+                                    <i class="fas fa-map-marker-alt" style="color: var(--primary);"></i> عناويني
+                                </a>
+                                <a href="{% url 'orders:list' %}">
+                                    <i class="fas fa-history" style="color: var(--primary);"></i> طلباتي
+                                </a>
+                                <a href="#">
+                                    <i class="fas fa-heart" style="color: var(--primary);"></i> المفضلة
+                                </a>
+                                <a href="{% url 'accounts:logout' %}" style="border-bottom: 1px solid var(--border-gray);">
+                                    <i class="fas fa-sign-out-alt" style="color: var(--danger);"></i> تسجيل الخروج
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="nosh-nav-icon" title="تسجيل الدخول">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORY BAR -->
+    <div class="nosh-category-bar">
+        <div class="container-fluid" style="padding: 0;">
+            <div class="nosh-category-content">
+                <a href="#" class="nosh-category-btn active">
+                    <i class="fas fa-bars"></i> جميع الفئات
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-star"></i> الأكثر مبيعاً
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-fire"></i> عروض محدودة
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-gift"></i> عودة المدرسة
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-crown"></i> أفضل سعر
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-shipping-fast"></i> توصيل سريع
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-percent"></i> خصومات
+                </a>
+                <a href="#" class="nosh-category-btn">
+                    <i class="fas fa-lightbulb"></i> جديد
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container-fluid mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main style="min-height: calc(100vh - 300px);">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(180deg, #2d2d2d 0%, #1a1a1a 100%); color: white; margin-top: 60px; padding: 40px 0; border-top: 3px solid var(--primary);">
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <h6 style="color: var(--primary); font-weight: 800; margin-bottom: 15px;">
+                        <i class="fas fa-shopping-bag me-2"></i> عن نوش إكسبريس
+                    </h6>
+                    <p style="color: #aaa; font-size: 0.9rem; line-height: 1.8;">متجر إلكتروني متخصص في بيع المنتجات الأصلية بأفضل الأسعار والجودة.</p>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <h6 style="color: var(--primary); font-weight: 800; margin-bottom: 15px;">
+                        <i class="fas fa-link me-2"></i> الروابط السريعة
+                    </h6>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="{% url 'pages:home' %}" style="color: #aaa; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='#aaa';">الرئيسية</a></li>
+                        <li><a href="{% url 'products:product_list' %}" style="color: #aaa; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='#aaa';">جميع المنتجات</a></li>
+                        <li><a href="#" style="color: #aaa; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='#aaa';">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <h6 style="color: var(--primary); font-weight: 800; margin-bottom: 15px;">
+                        <i class="fas fa-shield-alt me-2"></i> السياسات
+                    </h6>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="#" style="color: #aaa; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='#aaa';">سياسة الخصوصية</a></li>
+                        <li><a href="#" style="color: #aaa; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='#aaa';">شروط الخدمة</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <h6 style="color: var(--primary); font-weight: 800; margin-bottom: 15px;">
+                        <i class="fas fa-headset me-2"></i> الدعم
+                    </h6>
+                    <p style="color: #aaa;"><i class="fas fa-phone me-2"></i> +966-12-345-6789</p>
+                    <p style="color: #aaa;"><i class="fas fa-envelope me-2"></i> support@nosh.com</p>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255, 107, 53, 0.3);">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p style="color: #aaa; margin: 0;">© 2026 نوش إكسبریس. جميع الحقوق محفوظة.</p>
+                </div>
+                <div class="col-md-6 text-md-end text-center">
+                    <p style="color: #aaa; margin: 0;">تابعنا على <a href="#" style="color: var(--primary); text-decoration: none;"><i class="fab fa-facebook me-1"></i></a>
+                    <a href="#" style="color: var(--primary); text-decoration: none;"><i class="fab fa-twitter me-1"></i></a>
+                    <a href="#" style="color: var(--primary); text-decoration: none;"><i class="fab fa-instagram me-1"></i></a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

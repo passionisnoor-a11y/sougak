@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تم الدفع بنجاح - نوش إكسبريس{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center p-5">
+                    <!-- أيقونة النجاح -->
+                    <div class="mb-4">
+                        <div class="display-1 text-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    
+                    <h2 class="card-title text-success mb-3">تم الدفع بنجاح! ✅</h2>
+                    
+                    <p class="card-text text-muted mb-4">
+                        شكراً لك! تم استلام دفعتك وتأكيد طلبك.
+                    </p>
+                    
+                    <!-- تفاصيل الطلب -->
+                    <div class="bg-light p-4 rounded mb-4">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <p class="text-muted mb-1">رقم الطلب</p>
+                                <h5 class="text-dark">#{{ order.order_number }}</h5>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-1">المبلغ المدفوع</p>
+                                <h5 class="text-dark">{{ payment.amount }} ر.س</h5>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-6">
+                                <p class="text-muted mb-1">حالة الطلب</p>
+                                <span class="badge bg-info">قيد المعالجة</span>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-1">طريقة الدفع</p>
+                                <div>
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>بطاقة ائتمان</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- معلومات إضافية -->
+                    <div class="alert alert-info" role="alert">
+                        <i class="fas fa-info-circle"></i>
+                        سيتم إرسال رسالة تأكيد إلى بريدك الإلكتروني قريباً.
+                    </div>
+                    
+                    <!-- الأزرار -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'order_detail' order.id %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-box"></i> عرض تفاصيل الطلب
+                        </a>
+                        <a href="{% url 'my_orders' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-list"></i> جميع الطلبات
+                        </a>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-shopping-bag"></i> العودة للتسوق
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- معلومات الشحن -->
+            <div class="card mt-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">📦 معلومات الشحن</h6>
+                </div>
+                <div class="card-body">
+                    <p>
+                        <strong>إلى:</strong><br>
+                        {% if order.shipping_address %}
+                            {{ order.shipping_address.first_name }} {{ order.shipping_address.last_name }}<br>
+                            {{ order.shipping_address.street }}<br>
+                            {{ order.shipping_address.city }}, {{ order.shipping_address.state }} {{ order.shipping_address.postal_code }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

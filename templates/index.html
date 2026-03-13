@@ -1,0 +1,1308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}نوش إكسبریس - تسوق أونلاين بأفضل الأسعار{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== GLOBAL ========== */
+    :root {
+        --ae-red: #ff4747;
+        --ae-orange: #ff6a00;
+        --ae-green: #00a843;
+        --border-color: #e8e8e8;
+    }
+
+    .homepage {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 0 20px;
+        background: #f5f5f5;
+    }
+
+    /* ========== HERO SECTION ========== */
+    .hero-section {
+        display: grid;
+        grid-template-columns: 220px 1fr 300px;
+        gap: 15px;
+        margin: 20px 0 30px;
+    }
+
+    /* Categories Sidebar */
+    .categories-sidebar {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: fit-content;
+    }
+
+    .categories-sidebar-header {
+        background: linear-gradient(135deg, var(--ae-red), var(--ae-orange));
+        color: white;
+        padding: 12px 16px;
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .category-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid #f0f0f0;
+        color: #333;
+        font-size: 13px;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+    .category-item:last-child {
+        border-bottom: none;
+    }
+
+    .category-item:hover {
+        background: #fff5f5;
+        color: var(--ae-red);
+        padding-right: 20px;
+    }
+
+    .category-item i.fa-chevron-left {
+        font-size: 10px;
+        color: #ccc;
+        transition: all 0.2s;
+    }
+
+    .category-item:hover i.fa-chevron-left {
+        color: var(--ae-red);
+    }
+
+    /* Main Slider */
+    .main-slider {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 400px;
+        position: relative;
+    }
+
+    .carousel-item {
+        height: 400px;
+    }
+
+    .carousel-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .carousel-caption {
+        background: rgba(0,0,0,0.5);
+        padding: 20px;
+        border-radius: 8px;
+        right: 10%;
+        left: 10%;
+        bottom: 20px;
+    }
+
+    .carousel-caption h3 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .carousel-caption p {
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+
+    .carousel-caption .btn {
+        background: var(--ae-red);
+        border: none;
+        padding: 10px 25px;
+        font-weight: 600;
+    }
+
+    .carousel-indicators button {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin: 0 4px;
+    }
+
+    /* User Benefits */
+    .user-benefits {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .benefits-header {
+        font-size: 16px;
+        font-weight: 700;
+        color: #333;
+        border-bottom: 2px solid var(--ae-red);
+        padding-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #f9f9f9;
+        transition: all 0.3s;
+    }
+
+    .benefit-item:hover {
+        background: #fff5f5;
+        transform: translateX(-3px);
+    }
+
+    .benefit-icon {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, var(--ae-red), var(--ae-orange));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .benefit-text h6 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .benefit-text p {
+        margin: 0;
+        font-size: 11px;
+        color: #666;
+    }
+
+    /* ========== SECTION HEADERS ========== */
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 40px 0 20px;
+        padding: 0;
+    }
+
+    .section-title-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title-icon {
+        width: 6px;
+        height: 32px;
+        background: linear-gradient(to bottom, var(--ae-red), var(--ae-orange));
+        border-radius: 3px;
+    }
+
+    .section-title {
+        font-size: 26px;
+        font-weight: 800;
+        color: #333;
+        margin: 0;
+    }
+
+    .flash-badge {
+        background: linear-gradient(135deg, var(--ae-red), var(--ae-orange));
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-right: 10px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.8; }
+    }
+
+    .timer {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        font-weight: 700;
+        font-size: 14px;
+    }
+
+    .timer-label {
+        color: #666;
+        font-size: 12px;
+        margin-left: 8px;
+    }
+
+    .timer-box {
+        background: var(--ae-red);
+        color: white;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 16px;
+        min-width: 35px;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(255,71,71,0.3);
+    }
+
+    .timer-separator {
+        color: var(--ae-red);
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .view-all-link {
+        color: #666;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .view-all-link:hover {
+        color: var(--ae-red);
+        gap: 8px;
+    }
+
+    /* ========== PRODUCTS GRID ========== */
+    .products-container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 15px;
+    }
+
+    .product-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .product-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-4px);
+        border-color: var(--ae-red);
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 100%;
+        background: #fafafa;
+        overflow: hidden;
+    }
+
+    .product-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.08);
+    }
+
+    .discount-badge {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        background: var(--ae-red);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 2px 5px rgba(255,71,71,0.4);
+    }
+
+    .new-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: var(--ae-green);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .free-shipping-badge {
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        right: 0;
+        background: rgba(0,168,67,0.95);
+        color: white;
+        padding: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .wishlist-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: white;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        z-index: 10;
+    }
+
+    .product-card:hover .wishlist-btn {
+        opacity: 1;
+    }
+
+    .wishlist-btn:hover {
+        background: var(--ae-red);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .product-info {
+        padding: 12px;
+    }
+
+    .product-title {
+        font-size: 13px;
+        color: #333;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.4;
+        min-height: 36px;
+        font-weight: 500;
+    }
+
+    .product-price-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .product-price {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--ae-red);
+    }
+
+    .product-price-currency {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .product-original-price {
+        font-size: 13px;
+        color: #999;
+        text-decoration: line-through;
+    }
+
+    .product-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .product-sold {
+        color: #999;
+        font-size: 11px;
+    }
+
+    /* ========== CATEGORIES CIRCLES ========== */
+    .categories-circles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+        padding: 0 10px;
+    }
+
+    .category-circle {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: #333;
+        transition: all 0.3s;
+    }
+
+    .category-circle:hover {
+        transform: translateY(-5px);
+    }
+
+    .category-circle-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 12px;
+        border: 3px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .category-circle:hover .category-circle-img {
+        border-color: var(--ae-red);
+        box-shadow: 0 5px 15px rgba(255,71,71,0.3);
+    }
+
+    .category-circle-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .category-circle-name {
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        color: #333;
+    }
+
+    .category-circle:hover .category-circle-name {
+        color: var(--ae-red);
+    }
+
+    /* ========== PROMO BANNERS ========== */
+    .promo-banners {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin: 40px 0;
+    }
+
+    .promo-banner {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+        cursor: pointer;
+        position: relative;
+        min-height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .promo-banner:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .promo-banner-content {
+        padding: 30px;
+        color: white;
+        text-align: center;
+    }
+
+    .promo-banner-content h3 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .promo-banner-content p {
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.95;
+    }
+
+    .promo-banner-content .btn {
+        background: white;
+        color: #333;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.3s;
+    }
+
+    .promo-banner-content .btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* ========== DEALS GRID (2 COLUMNS) ========== */
+    .deals-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1200px) {
+        .hero-section {
+            grid-template-columns: 200px 1fr;
+        }
+        
+        .user-benefits {
+            display: none;
+        }
+        
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+    }
+
+    @media (max-width: 992px) {
+        .hero-section {
+            grid-template-columns: 1fr;
+        }
+        
+        .categories-sidebar {
+            display: none;
+        }
+        
+        .promo-banners {
+            grid-template-columns: 1fr;
+        }
+        
+        .deals-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .categories-circles {
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+        }
+        
+        .category-circle-img {
+            width: 80px;
+            height: 80px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="homepage">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <!-- Categories Sidebar -->
+        <div class="categories-sidebar">
+            <div class="categories-sidebar-header">
+                <i class="fas fa-list"></i>
+                الفئات
+            </div>
+            {% for category in categories %}
+            <a href="{% url 'products:category_detail' category.slug %}" class="category-item">
+                <span>{{ category.name }}</span>
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Main Slider -->
+        <div id="mainSlider" class="carousel slide main-slider" data-bs-ride="carousel">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#mainSlider" data-bs-slide-to="2"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&h=400&fit=crop" alt="عروض خاصة">
+                    <div class="carousel-caption">
+                        <h3>عروض خاصة حتى 70%</h3>
+                        <p>اكتشف أفضل العروض على الإلكترونيات والأزياء</p>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-danger">تسوق الآن</a>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=400&fit=crop" alt="أحدث المنتجات">
+                    <div class="carousel-caption">
+                        <h3>أحدث المنتجات</h3>
+                        <p>اكتشف آخر صيحات الموضة والتكنولوجيا</p>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-danger">اكتشف المزيد</a>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?w=1200&h=400&fit=crop" alt="شحن مجاني">
+                    <div class="carousel-caption">
+                        <h3>شحن مجاني لجميع الطلبات</h3>
+                        <p>استمتع بالتوصيل المجاني على كل مشترياتك</p>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-danger">ابدأ التسوق</a>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#mainSlider" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#mainSlider" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+
+        <!-- User Benefits -->
+        <div class="user-benefits">
+            <div class="benefits-header">
+                <i class="fas fa-gift"></i>
+                مميزات الأعضاء
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <div class="benefit-text">
+                    <h6>شحن مجاني</h6>
+                    <p>على جميع الطلبات</p>
+                </div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="benefit-text">
+                    <h6>حماية المشتري</h6>
+                    <p>ضمان استرجاع الأموال</p>
+                </div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="benefit-text">
+                    <h6>دعم 24/7</h6>
+                    <p>خدمة عملاء متواصلة</p>
+                </div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <i class="fas fa-percent"></i>
+                </div>
+                <div class="benefit-text">
+                    <h6>خصومات حصرية</h6>
+                    <p>عروض للأعضاء فقط</p>
+                </div>
+            </div>
+            <div class="benefit-item">
+                <div class="benefit-icon">
+                    <i class="fas fa-undo"></i>
+                </div>
+                <div class="benefit-text">
+                    <h6>إرجاع سهل</h6>
+                    <p>استرجاع خلال 15 يوم</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Deals Section -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">عروض سريعة</h2>
+            <span class="flash-badge">⚡ HOT</span>
+            <div class="timer">
+                <span class="timer-label">ينتهي خلال:</span>
+                <span class="timer-box" id="hours">05</span>
+                <span class="timer-separator">:</span>
+                <span class="timer-box" id="minutes">23</span>
+                <span class="timer-separator">:</span>
+                <span class="timer-box" id="seconds">47</span>
+            </div>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="view-all-link">
+            عرض الكل
+            <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+
+    <div class="products-container">
+        <div class="products-grid">
+            {% for product in flash_deals %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <div class="free-shipping-badge">
+                        <i class="fas fa-truck"></i> شحن مجاني
+                    </div>
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.8" }}</span>
+                            <span>({{ product.num_reviews|default:"256" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"150" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #999;">
+                <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 15px;"></i>
+                <p>لا توجد عروض سريعة حالياً</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">تسوق حسب الفئة</h2>
+        </div>
+    </div>
+
+    <div class="categories-circles">
+        {% for category in categories %}
+        <a href="{% url 'products:category_detail' category.slug %}" class="category-circle">
+            <div class="category-circle-img">
+                {% if category.image %}
+                <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                {% else %}
+                <i class="fas fa-th-large" style="font-size: 40px; color: #ddd;"></i>
+                {% endif %}
+            </div>
+            <div class="category-circle-name">{{ category.name }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Promo Banners -->
+    <div class="promo-banners">
+        <div class="promo-banner" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="promo-banner-content">
+                <h3>خصم 50%</h3>
+                <p>على جميع الأجهزة الإلكترونية</p>
+                <a href="{% url 'products:product_list' %}" class="btn">تسوق الآن</a>
+            </div>
+        </div>
+        <div class="promo-banner" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="promo-banner-content">
+                <h3>عروض حصرية</h3>
+                <p>لفترة محدودة فقط</p>
+                <a href="{% url 'products:product_list' %}" class="btn">اكتشف المزيد</a>
+            </div>
+        </div>
+        <div class="promo-banner" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="promo-banner-content">
+                <h3>شحن مجاني</h3>
+                <p>على جميع الطلبات</p>
+                <a href="{% url 'products:product_list' %}" class="btn">ابدأ التسوق</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Arrivals -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">أحدث المنتجات</h2>
+            <span class="flash-badge" style="background: var(--ae-green);">جديد</span>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="view-all-link">
+            عرض الكل
+            <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+
+    <div class="products-container">
+        <div class="products-grid">
+            {% for product in new_arrivals %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    <div class="new-badge">جديد</div>
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.7" }}</span>
+                            <span>({{ product.num_reviews|default:"89" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"25" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Selling -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">الأعلى مبيعاً</h2>
+            <span class="flash-badge" style="background: #ffa500;">🔥 ترند</span>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="view-all-link">
+            عرض الكل
+            <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+
+    <div class="products-container">
+        <div class="products-grid">
+            {% for product in top_selling %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.9" }}</span>
+                            <span>({{ product.num_reviews|default:"523" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"200" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Big Discounts (2 columns) -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">خصومات كبيرة</h2>
+            <span class="flash-badge">وفر الآن</span>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="view-all-link">
+            عرض الكل
+            <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+
+    <div class="products-container">
+        <div class="deals-grid">
+            {% for product in big_discounts %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <div class="free-shipping-badge">
+                        <i class="fas fa-truck"></i> شحن مجاني
+                    </div>
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.6" }}</span>
+                            <span>({{ product.num_reviews|default:"312" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"100" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recommended for You -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">موصى به لك</h2>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="view-all-link">
+            عرض الكل
+            <i class="fas fa-chevron-left"></i>
+        </a>
+    </div>
+
+    <div class="products-container">
+        <div class="products-grid">
+            {% for product in recommended %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.5" }}</span>
+                            <span>({{ product.num_reviews|default:"176" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"80" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Just For You -->
+    <div class="section-header">
+        <div class="section-title-wrapper">
+            <div class="section-title-icon"></div>
+            <h2 class="section-title">مختار خصيصاً لك</h2>
+        </div>
+    </div>
+
+    <div class="products-container">
+        <div class="products-grid">
+            {% for product in just_for_you %}
+            <a href="{% url 'products:product_detail' product.slug %}" class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% else %}
+                    <img src="https://via.placeholder.com/300x300?text=No+Image" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    
+                    {% if product.get_discount_percentage > 0 %}
+                    <div class="discount-badge">-{{ product.get_discount_percentage }}%</div>
+                    {% endif %}
+                    
+                    <button class="wishlist-btn" onclick="event.preventDefault(); toggleWishlist({{ product.id }});">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <div class="product-title">{{ product.name }}</div>
+                    <div class="product-price-row">
+                        {% if product.discount_price %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.discount_price }}
+                        </span>
+                        <span class="product-original-price">{{ product.price }}</span>
+                        {% else %}
+                        <span class="product-price">
+                            <span class="product-price-currency">ر.س</span> {{ product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            <i class="fas fa-star" style="color: #ffa500;"></i>
+                            <span style="font-weight: 600;">{{ product.rating|default:"4.4" }}</span>
+                            <span>({{ product.num_reviews|default:"92" }})</span>
+                        </div>
+                        <div class="product-sold">{{ product.num_reviews|add:"45" }} مباع</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Flash Sale Countdown Timer
+    function startCountdown() {
+        let hours = 5;
+        let minutes = 23;
+        let seconds = 47;
+        
+        setInterval(() => {
+            if (seconds > 0) {
+                seconds--;
+            } else {
+                seconds = 59;
+                if (minutes > 0) {
+                    minutes--;
+                } else {
+                    minutes = 59;
+                    if (hours > 0) {
+                        hours--;
+                    } else {
+                        hours = 5;
+                        minutes = 23;
+                        seconds = 47;
+                    }
+                }
+            }
+            
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }, 1000);
+    }
+    
+    // Toggle Wishlist
+    function toggleWishlist(productId) {
+        {% if user.is_authenticated %}
+        fetch(`/wishlist/toggle/${productId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update wishlist count in header
+                const countEl = document.querySelector('.cart-badge');
+                if (countEl) {
+                    countEl.textContent = data.wishlist_count;
+                }
+                
+                // Show notification
+                const message = data.in_wishlist ? 'تمت الإضافة لقائمة الأمنيات ❤️' : 'تمت الإزالة من قائمة الأمنيات';
+                showNotification(message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+        {% else %}
+        window.location.href = '{% url "accounts:login" %}';
+        {% endif %}
+    }
+    
+    // Show notification
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10000;
+            animation: slideDown 0.3s ease;
+        `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideUp 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 2000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', startCountdown);
+</script>
+
+<style>
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+        to {
+            opacity: 0;
+            transform: translate(-50%, -20px);
+        }
+    }
+</style>
+{% endblock %}

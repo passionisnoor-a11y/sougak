@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 20px; text-align: center; border-radius: 5px; }
+        .content { margin: 20px 0; }
+        .warning-box { background: #fff3cd; border: 2px solid #ffc107; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .footer { background: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>⚠️ تم إلغاء طلبك</h2>
+        </div>
+        
+        <div class="content">
+            <p>مرحباً {{ customer_name }}</p>
+            
+            <div class="warning-box">
+                <p><strong>تم إلغاء الطلب #{{ order_number }}</strong></p>
+                <p><strong>السبب:</strong> {{ reason }}</p>
+            </div>
+            
+            <h3>💰 استرجاع المبلغ:</h3>
+            <p>سيتم استرجاع المبلغ {{ refund_amount }} ر.س إلى حسابك خلال 5-7 أيام عمل.</p>
+            
+            <h3>📞 هل لديك استفسار؟</h3>
+            <p>إذا كان لديك أي استفسار بخصوص الإلغاء، يرجى التواصل مع فريق الدعم.</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 نوش إكسبريس. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+</body>
+</html>

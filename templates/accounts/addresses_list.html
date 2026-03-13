@@ -1,0 +1,531 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}العناوين - نوش إكسبريس{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========== ADDRESSES PAGE ========== */
+    .ae-addresses-page {
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .ae-page-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 20px;
+    }
+
+    /* ========== SIDEBAR (reuse from profile) ========== */
+    .ae-profile-sidebar {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .ae-user-card {
+        text-align: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 20px;
+    }
+
+    .ae-user-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0 auto 12px;
+        border: 3px solid var(--ae-orange);
+        padding: 3px;
+        background: white;
+    }
+
+    .ae-user-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .ae-user-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 4px;
+    }
+
+    .ae-user-email {
+        font-size: 13px;
+        color: #666;
+    }
+
+    .ae-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        border-radius: 6px;
+        color: #666;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s;
+        margin-bottom: 5px;
+    }
+
+    .ae-menu-item:hover {
+        background: #fff5f0;
+        color: var(--ae-orange);
+    }
+
+    .ae-menu-item.active {
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+    }
+
+    .ae-menu-item i {
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .ae-addresses-content {
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .ae-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f5f5f5;
+    }
+
+    .ae-section-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .ae-section-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+    }
+
+    .ae-section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    .ae-btn-add-address {
+        padding: 12px 24px;
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .ae-btn-add-address:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 106, 0, 0.3);
+    }
+
+    /* ========== ADDRESSES GRID ========== */
+    .ae-addresses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+
+    .ae-address-card {
+        border: 2px solid #f0f0f0;
+        border-radius: 8px;
+        padding: 20px;
+        position: relative;
+        transition: all 0.3s;
+    }
+
+    .ae-address-card:hover {
+        border-color: var(--ae-orange);
+        box-shadow: 0 4px 12px rgba(255, 106, 0, 0.1);
+    }
+
+    .ae-address-card.default {
+        border-color: var(--ae-orange);
+        background: linear-gradient(135deg, #fff5f0 0%, #ffffff 100%);
+    }
+
+    .ae-default-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        background: linear-gradient(90deg, var(--ae-green), #00c853);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .ae-address-card.default .ae-default-badge {
+        background: linear-gradient(90deg, var(--ae-orange), var(--ae-red));
+    }
+
+    .ae-address-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .ae-address-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--ae-orange), var(--ae-red));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .ae-address-info {
+        flex: 1;
+    }
+
+    .ae-address-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 4px;
+    }
+
+    .ae-address-phone {
+        font-size: 13px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .ae-address-body {
+        margin-bottom: 15px;
+    }
+
+    .ae-address-line {
+        font-size: 14px;
+        color: #444;
+        line-height: 1.6;
+        margin-bottom: 5px;
+    }
+
+    .ae-address-actions {
+        display: flex;
+        gap: 10px;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .ae-btn-action {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid #e0e0e0;
+        background: white;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .ae-btn-action.edit {
+        color: var(--ae-blue);
+        border-color: var(--ae-blue);
+    }
+
+    .ae-btn-action.edit:hover {
+        background: var(--ae-blue);
+        color: white;
+    }
+
+    .ae-btn-action.delete {
+        color: var(--ae-red);
+        border-color: var(--ae-red);
+    }
+
+    .ae-btn-action.delete:hover {
+        background: var(--ae-red);
+        color: white;
+    }
+
+    .ae-btn-action.set-default {
+        color: var(--ae-green);
+        border-color: var(--ae-green);
+    }
+
+    .ae-btn-action.set-default:hover {
+        background: var(--ae-green);
+        color: white;
+    }
+
+    /* Empty State */
+    .ae-empty-addresses {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .ae-empty-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 50px;
+        color: #999;
+    }
+
+    .ae-empty-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .ae-empty-text {
+        font-size: 15px;
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 992px) {
+        .ae-page-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-profile-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ae-addresses-content {
+            padding: 20px;
+        }
+
+        .ae-addresses-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ae-section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ae-addresses-page">
+    <div class="ae-page-layout">
+        
+        <!-- Sidebar Menu -->
+        <aside class="ae-profile-sidebar">
+            <div class="ae-user-card">
+                <div class="ae-user-avatar">
+                    <img src="https://ui-avatars.com/api/?name={{ user.get_full_name|urlencode }}&size=80&background=ff6a00&color=fff" alt="{{ user.get_full_name }}">
+                </div>
+                <div class="ae-user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="ae-user-email">{{ user.email }}</div>
+            </div>
+
+            <nav>
+                <a href="{% url 'accounts:edit_profile' %}" class="ae-menu-item">
+                    <i class="fas fa-user-edit"></i>
+                    <span>تعديل الملف الشخصي</span>
+                </a>
+                <a href="{% url 'orders:list' %}" class="ae-menu-item">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>طلباتي</span>
+                </a>
+                <a href="{% url 'accounts:addresses_list' %}" class="ae-menu-item active">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>العناوين</span>
+                </a>
+                <a href="#" class="ae-menu-item">
+                    <i class="fas fa-heart"></i>
+                    <span>المفضلة</span>
+                </a>
+                <a href="#" class="ae-menu-item">
+                    <i class="fas fa-bell"></i>
+                    <span>الإشعارات</span>
+                </a>
+                <a href="#" class="ae-menu-item">
+                    <i class="fas fa-lock"></i>
+                    <span>تغيير كلمة المرور</span>
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="ae-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="ae-addresses-content">
+            
+            <!-- Section Header -->
+            <div class="ae-section-header">
+                <div class="ae-section-left">
+                    <div class="ae-section-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h2 class="ae-section-title">عناويني</h2>
+                </div>
+                <button class="ae-btn-add-address" onclick="window.location.href='{% url 'accounts:add_address' %}'">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة عنوان جديد</span>
+                </button>
+            </div>
+
+            {% if addresses %}
+            <!-- Addresses Grid -->
+            <div class="ae-addresses-grid">
+                
+                {% for address in addresses %}
+                <div class="ae-address-card {% if address.is_default %}default{% endif %}">
+                    
+                    {% if address.is_default %}
+                    <div class="ae-default-badge">
+                        <i class="fas fa-star"></i> العنوان الافتراضي
+                    </div>
+                    {% endif %}
+
+                    <div class="ae-address-header">
+                        <div class="ae-address-icon">
+                            {% if address.address_type == 'home' %}
+                            <i class="fas fa-home"></i>
+                            {% elif address.address_type == 'work' %}
+                            <i class="fas fa-briefcase"></i>
+                            {% else %}
+                            <i class="fas fa-map-marker-alt"></i>
+                            {% endif %}
+                        </div>
+                        <div class="ae-address-info">
+                            <div class="ae-address-name">{{ address.full_name }}</div>
+                            <div class="ae-address-phone">
+                                <i class="fas fa-phone"></i>
+                                {{ address.phone_number }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ae-address-body">
+                        <div class="ae-address-line">{{ address.address_line1 }}</div>
+                        {% if address.address_line2 %}
+                        <div class="ae-address-line">{{ address.address_line2 }}</div>
+                        {% endif %}
+                        <div class="ae-address-line">{{ address.city }}، {{ address.state }}</div>
+                        <div class="ae-address-line">{{ address.country }} - {{ address.postal_code }}</div>
+                    </div>
+
+                    <div class="ae-address-actions">
+                        <button class="ae-btn-action edit" onclick="window.location.href='{% url 'accounts:edit_address' address.id %}'">
+                            <i class="fas fa-edit"></i>
+                            تعديل
+                        </button>
+                        
+                        {% if not address.is_default %}
+                        <button class="ae-btn-action set-default" onclick="setDefaultAddress({{ address.id }})">
+                            <i class="fas fa-star"></i>
+                            تعيين كافتراضي
+                        </button>
+                        {% endif %}
+                        
+                        <button class="ae-btn-action delete" onclick="deleteAddress({{ address.id }})">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="ae-empty-addresses">
+                <div class="ae-empty-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h3 class="ae-empty-title">لا توجد عناوين محفوظة</h3>
+                <p class="ae-empty-text">أضف عنوانًا جديدًا لتسهيل عملية الشراء والشحن</p>
+                <button class="ae-btn-add-address" onclick="window.location.href='{% url 'accounts:add_address' %}'">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة عنوان جديد</span>
+                </button>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+function setDefaultAddress(addressId) {
+    if (confirm('هل تريد تعيين هذا العنوان كافتراضي؟')) {
+        // AJAX request to set default
+        console.log('Setting address', addressId, 'as default');
+        // Reload page after success
+        location.reload();
+    }
+}
+
+function deleteAddress(addressId) {
+    if (confirm('هل أنت متأكد من حذف هذا العنوان؟ لا يمكن التراجع عن هذا الإجراء.')) {
+        // AJAX request to delete
+        console.log('Deleting address', addressId);
+        // Reload page after success
+        location.reload();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 20px; text-align: center; border-radius: 5px; }
+        .content { margin: 20px 0; }
+        .success-badge { background: #d4edda; border: 2px solid #28a745; padding: 20px; border-radius: 5px; text-align: center; margin: 20px 0; }
+        .transaction-details { background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .transaction-details p { margin: 5px 0; }
+        .footer { background: #f5f5f5; padding: 20px; text-align: center; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>✅ تأكيد الدفع</h2>
+        </div>
+        
+        <div class="content">
+            <p>مرحباً {{ customer_name }}</p>
+            
+            <div class="success-badge">
+                <h3>تم استقبال دفعتك! 💳</h3>
+                <p>شكراً لك على الدفع بنجاح</p>
+            </div>
+            
+            <h3>📋 تفاصيل المعاملة:</h3>
+            <div class="transaction-details">
+                <p><strong>رقم الطلب:</strong> #{{ order_number }}</p>
+                <p><strong>المبلغ:</strong> {{ amount }} {{ currency }}</p>
+                <p><strong>تاريخ الدفع:</strong> {{ payment_date }}</p>
+                <p><strong>طريقة الدفع:</strong> {{ payment_method }}</p>
+                <p><strong>رقم المعاملة:</strong> {{ transaction_id }}</p>
+            </div>
+            
+            <p>سيتم معالجة طلبك بأسرع وقت ممكن وستتلقى إشعار بالشحن.</p>
+            
+            <h3>📞 هل تحتاج إلى مساعدة؟</h3>
+            <p>إذا كان لديك أي استفسار، يرجى التواصل معنا:</p>
+            <p>البريد: support@noshexpress.com</p>
+            <p>الهاتف: +966 XX XXX XXXX</p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 نوش إكسبريس. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+</body>
+</html>
